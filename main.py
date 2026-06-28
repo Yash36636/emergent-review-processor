@@ -1,26 +1,24 @@
 """
-Review Processor
-================
-Single entry point for the full pipeline:
+Voice of Customer Intelligence Platform
+========================================
+Processes any customer feedback (app reviews, support tickets, survey responses)
+into clustered themes, sentiment scores, and actionable insights.
 
-  Reviews.docx  -->  Parse  -->  ML Score + Cluster  -->  Excel Report / Web Dashboard
+  Input  →  Parse  →  ML Score + Cluster  →  Excel Report / Web Dashboard
 
 Usage
 -----
   # Full pipeline → Excel report only
-  python -X utf8 main.py run
+  python -X utf8 main.py run --input reviews.csv
 
-  # Launch web dashboard (runs pipeline → generates Excel + serves dashboard)
-  python -X utf8 main.py web --input "C:\\path\\to\\Reviews.docx"
+  # Launch web dashboard (runs pipeline → serves interactive dashboard)
+  python -X utf8 main.py web --input reviews.xlsx
 
   # Web dashboard from pre-computed JSON (skip ML, instant)
   python -X utf8 main.py web --json review_analysis.json
 
-  # Specify input/output explicitly
-  python -X utf8 main.py run --input "C:\\path\\to\\Reviews.docx" --output "C:\\path\\to\\Report.xlsx"
-
-  # Save JSON intermediate output too
-  python -X utf8 main.py run --save-json
+  # Save intermediate JSON
+  python -X utf8 main.py run --input reviews.csv --save-json
 
 Pipeline steps
 --------------
@@ -39,17 +37,37 @@ import sys
 import argparse
 from pathlib import Path
 
-DEFAULT_INPUT = r"C:\Users\yashm\Downloads\Processed_Reviews.xlsx"
-DEFAULT_XLSX = r"C:\Users\yashm\Downloads\Review_Analysis.xlsx"
-DEFAULT_JSON = r"C:\Users\yashm\Downloads\review_analysis.json"
+DEFAULT_INPUT = "reviews.xlsx"
+DEFAULT_XLSX  = "review_analysis.xlsx"
+DEFAULT_JSON  = "review_analysis.json"
+
+
+# ── Input parsing (universal) ─────────────────────────────────────────────────
+
+def _parse_input(path: Path) -> list[tuple[str, str, str]]:
+    from src.parsers import (
+        parse_docx_reviews, parse_xlsx_reviews,
+        parse_csv_reviews, parse_json_reviews, parse_text_file,
+    )
+    ext = path.suffix.lower()
+    if ext in (".xlsx", ".xls"):
+        return parse_xlsx_reviews(str(path))
+    if ext == ".csv":
+        return parse_csv_reviews(str(path))
+    if ext == ".json":
+        return parse_json_reviews(str(path))
+    if ext == ".txt":
+        return parse_text_file(str(path))
+    if ext == ".docx":
+        return parse_docx_reviews(str(path))
+    raise ValueError(f"Unsupported file type: '{ext}'. Use xlsx, csv, json, txt, or docx.")
 
 
 # ── Full pipeline ─────────────────────────────────────────────────────────────
 
 def cmd_run(args):
-    from src.parsers             import parse_docx_reviews, parse_xlsx_reviews
-    from src.analysis            import run_pipeline
-    from src.exporters           import create_analysis_workbook
+    from src.analysis  import run_pipeline
+    from src.exporters import create_analysis_workbook
 
     input_path  = Path(args.input)
     output_xlsx = args.output
@@ -70,11 +88,7 @@ def cmd_run(args):
 
     # ── Step 1: Parse input ───────────────────────────────────────────────
     print("[1/3] Parsing document...")
-    suffix = input_path.suffix.lower()
-    if suffix in (".xlsx", ".xls"):
-        raw = parse_xlsx_reviews(str(input_path))
-    else:
-        raw = parse_docx_reviews(str(input_path))
+    raw = _parse_input(input_path)
     if not raw:
         print("Error: No reviews found in the document. Check the file format.")
         return 1
@@ -177,19 +191,13 @@ def cmd_web(args):
             print("Tip: pass --input with the correct path to your .docx or .xlsx file\n")
             return 1
 
-        from src.parsers import parse_docx_reviews, parse_xlsx_reviews
-
         print(f"\n{'='*60}")
-        print("  REVIEW PROCESSOR — WEB")
+        print("  VoC INTELLIGENCE PLATFORM — WEB")
         print(f"{'='*60}")
         print(f"  Input : {input_path}\n")
 
         print("[1/3] Parsing document...")
-        suffix = input_path.suffix.lower()
-        if suffix in (".xlsx", ".xls"):
-            raw = parse_xlsx_reviews(str(input_path))
-        else:
-            raw = parse_docx_reviews(str(input_path))
+        raw = _parse_input(input_path)
 
         if not raw:
             print("Error: No reviews found in the document. Check the file format.")

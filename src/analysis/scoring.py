@@ -1,10 +1,11 @@
 """
 Scoring functions for individual reviews.
 
-Three independent scores are computed per review:
-  - Sentiment  : VADER compound score + label (Positive / Neutral / Negative)
-  - Severity   : Weighted keyword scan → 0–1 score + Critical/High/Medium/Low label
-  - Actionability: Feature specificity + quantities + improvement phrases → 0–1 score
+Four independent scores are computed per review:
+  - Sentiment     : VADER compound score + label (Positive / Neutral / Negative)
+  - Severity      : Weighted keyword scan → 0–1 score + Critical/High/Medium/Low label
+  - Actionability : Feature specificity + quantities + improvement phrases → 0–1 score
+  - Churn Risk    : Signals of user intent to cancel or switch → score + None/Low/Medium/High
 """
 
 import re
@@ -17,7 +18,6 @@ _VADER_FAILED = False
 
 
 def _get_vader_analyzer():
-    """Lazy-load a single VADER instance to avoid MemoryError from repeated lexicon loads."""
     global _VADER_ANALYZER, _VADER_FAILED
     if _VADER_FAILED:
         return None
@@ -34,10 +34,9 @@ def _get_vader_analyzer():
 
 
 def _fallback_sentiment(text: str) -> dict:
-    """Lightweight rule-based sentiment when VADER fails."""
     tl = text.lower()
-    pos = sum(1 for w in ("great","love","awesome","perfect","good","nice","amazing","excellent") if w in tl)
-    neg = sum(1 for w in ("bad","terrible","awful","sucks","garbage","scam","worst","hate") if w in tl)
+    pos = sum(1 for w in ("great", "love", "awesome", "perfect", "good", "nice", "amazing", "excellent") if w in tl)
+    neg = sum(1 for w in ("bad", "terrible", "awful", "sucks", "garbage", "scam", "worst", "hate") if w in tl)
     c = 0.0
     if pos > neg:
         c = min(0.5 + (pos - neg) * 0.1, 1.0)
@@ -53,9 +52,6 @@ def _fallback_sentiment(text: str) -> dict:
 
 
 def score_sentiment(text: str) -> dict:
-    """
-    VADER sentiment analysis with singleton analyzer and MemoryError fallback.
-    """
     analyzer = _get_vader_analyzer()
     if analyzer is not None:
         try:
@@ -78,40 +74,39 @@ def score_sentiment(text: str) -> dict:
 _SEVERITY_SIGNALS = {
     "critical": {
         "keywords": [
-            "scam", "scammed", "fraud", "stole", "disappeared", "blank screen",
-            "lost money", "lost credits", "lost all", "charged again", "$500",
-            "not deployed", "never appeared", "all disappeared", "launch for themselves",
+            "scam", "scammed", "fraud", "stole", "stolen", "lost money",
+            "lost all data", "data breach", "data loss", "security issue",
+            "account hacked", "unauthorized charge", "charged twice",
+            "completely broken", "not working at all", "app crashes constantly",
         ],
         "weight": 1.0,
     },
     "high": {
         "keywords": [
-            "lost", "gone", "nothing", "doesn't work", "doesn't deploy",
-            "irrelevant", "misunderstands", "not worth", "alternatives",
-            "garbage", "sucks", "useless", "forgetful", "no chat history",
-            "no accountability", "wasted", "recharge", "eating credits",
+            "doesn't work", "does not work", "broken", "buggy", "crashes",
+            "useless", "garbage", "terrible", "awful", "worst", "horrible",
+            "waste of money", "waste of time", "not worth", "never works",
+            "keeps crashing", "always fails", "lost", "disappeared", "gone",
         ],
         "weight": 0.6,
     },
     "medium": {
         "keywords": [
-            "too fast", "expensive", "spendy", "too much", "confusing",
-            "improvement", "not free", "costs", "pricy", "slow", "glitches",
+            "slow", "laggy", "expensive", "too expensive", "overpriced",
+            "confusing", "hard to use", "frustrating", "annoying", "glitch",
+            "bug", "error", "not working properly", "keeps freezing",
+            "improvement needed", "needs work",
         ],
         "weight": 0.3,
     },
     "low": {
-        "keywords": ["bad", "not good", "ok", "average", "boring"],
+        "keywords": ["bad", "not good", "ok", "average", "boring", "meh"],
         "weight": 0.1,
     },
 }
 
 
 def score_severity(text: str) -> dict:
-    """
-    Weighted keyword scan across severity tiers.
-    Score is capped at 1.0; label maps from score thresholds.
-    """
     text_lower      = text.lower()
     raw_score       = 0.0
     matched_signals = []
@@ -140,31 +135,30 @@ def score_severity(text: str) -> dict:
 
 _ACTIONABILITY_SIGNALS = {
     "specific_feature": [
-        "chat history", "memory", "deploy", "playstore", "play store",
-        "credits", "billing", "support", "response", "hinglish", "expo",
-        "blank screen", "accuracy", "subscription", "contact number",
+        "login", "sign in", "sign up", "onboarding", "payment", "checkout",
+        "billing", "subscription", "notification", "search", "filter",
+        "export", "import", "sync", "upload", "download", "api",
+        "dashboard", "report", "analytics", "settings", "profile",
+        "customer support", "help center", "dark mode", "offline mode",
     ],
     "quantified": [
-        r"\$\d+", r"\d+ credits", r"\d+ times", r"\d+ day", r"100 credits",
+        r"\$\d+", r"\d+\s*(?:times|days|hours|minutes|weeks|months)",
+        r"\d+\s*(?:users|reviews|items|records|files)",
     ],
     "suggests_improvement": [
-        "please improve", "should be", "needs to", "would be better",
-        "wish it had", "jarurat hai", "improvement",
+        "please add", "please fix", "please improve", "should be", "needs to",
+        "would be better", "would be great", "wish it had", "feature request",
+        "can you add", "it would help", "improvement", "suggest",
     ],
     "vague_noise": [
-        r"^(ok|nice|bad|good|awesome|sucks?|vary bad|bakwaas)\.?$",
+        r"^(ok|nice|bad|good|awesome|sucks?|great|fine|okay|meh|nope)\.?$",
     ],
 }
 
 
 def score_actionability(text: str) -> dict:
-    """
-    Measures how actionable a review is for product/engineering teams.
-    Penalises vague single-word reviews; rewards specifics and quantities.
-    Returns 0–1 score.
-    """
-    text_lower   = text.lower().strip()
-    score        = 0.0
+    text_lower    = text.lower().strip()
+    score         = 0.0
     signals_found = []
 
     for pattern in _ACTIONABILITY_SIGNALS["vague_noise"]:
@@ -204,3 +198,55 @@ def score_actionability(text: str) -> dict:
         label = "Not actionable"
 
     return {"score": normalized, "label": label, "signals": list(set(signals_found))}
+
+
+# ── Churn Risk ────────────────────────────────────────────────────────────────
+
+_CHURN_SIGNALS = {
+    "high": [
+        "cancel my subscription", "cancelled my subscription", "cancellation",
+        "uninstalled", "deleted the app", "switching to", "switched to",
+        "moved to", "moving to", "refund", "delete my account",
+        "closed my account", "requesting a refund", "chargebacking",
+    ],
+    "medium": [
+        "cancel", "alternative", "alternatives", "competitor",
+        "giving up", "give up", "no longer using", "stop using",
+        "last time", "leaving", "not coming back", "disappointed",
+        "never again", "looking for another", "found a better",
+    ],
+    "low": [
+        "thinking of cancelling", "considering alternatives",
+        "might switch", "probably uninstall", "looking for alternatives",
+        "trying other options",
+    ],
+}
+
+
+def score_churn_risk(text: str) -> dict:
+    """
+    Detect signals of intent to cancel, switch, or leave.
+    Returns a score 0–1 and label: None / Low / Medium / High.
+    """
+    tl = text.lower()
+    score = 0.0
+    matched = []
+    weights = {"high": 1.0, "medium": 0.5, "low": 0.25}
+
+    for tier, kws in _CHURN_SIGNALS.items():
+        for kw in kws:
+            if kw in tl:
+                score += weights[tier]
+                matched.append(kw)
+
+    score = min(score, 1.0)
+    if score >= 0.7:
+        label = "High"
+    elif score >= 0.3:
+        label = "Medium"
+    elif score > 0:
+        label = "Low"
+    else:
+        label = "None"
+
+    return {"score": round(score, 3), "label": label, "signals": matched[:3]}

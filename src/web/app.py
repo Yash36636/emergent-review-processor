@@ -1,13 +1,14 @@
 """
-Flask web server for the Review Intelligence Dashboard.
+Flask web server for the Voice of Customer Intelligence Dashboard.
 
 Routes
 ------
-  GET  /                    → Dashboard HTML (data injected via Jinja2)
-  GET  /api/data            → JSON API for cluster + review data
-  POST /api/upload          → Upload .xlsx, run full ML pipeline, return JSON
-  POST /api/chat            → Proxy to Groq API for the Wisdom AI chatbot
-  POST /api/generate-insight→ Generate a 7-section PM insight report via Groq
+  GET  /                      → Dashboard HTML (data injected via Jinja2)
+  GET  /api/data              → JSON: clusters + reviews
+  POST /api/upload            → Upload file (xlsx/xls/csv/json/txt), run ML pipeline
+  POST /api/upload-text       → Upload raw pasted text, run ML pipeline
+  POST /api/chat              → Groq AI chatbot proxy
+  POST /api/generate-insight  → Generate per-cluster PM insight via Groq
 """
 
 import json
@@ -28,16 +29,12 @@ _CLUSTER_COLORS = [
     "#56c8c8", "#a0a0ff", "#80c060", "#d07030",
 ]
 
+_product_name = [""]  # mutable container so inner functions can update it
+
 
 def create_app(pipeline_data: dict) -> Flask:
-    """
-    Build the Flask application.
-
-    ``pipeline_data`` is the dict returned by ``run_pipeline()`` — the same
-    data that drives the Excel report also drives the web dashboard.
-    """
     app = Flask(__name__, template_folder=str(_TEMPLATE_DIR))
-    app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024  # 32MB — chat payload can be large (clusters + reviews)
+    app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
 
     clusters, reviews = _transform_pipeline_data(pipeline_data)
 
@@ -47,14 +44,20 @@ def create_app(pipeline_data: dict) -> Flask:
             "dashboard.html",
             clusters_json=json.dumps(clusters, ensure_ascii=False),
             reviews_json=json.dumps(reviews, ensure_ascii=False),
+            product_name=_product_name[0] or "",
         )
 
     @app.route("/api/data")
     def api_data():
-        return jsonify({"clusters": clusters, "reviews": reviews})
+        return jsonify({
+            "clusters": clusters,
+            "reviews": reviews,
+            "product_name": _product_name[0],
+        })
+
+    # ── AI helpers ────────────────────────────────────────────────────────────
 
     def _call_groq_direct(payload: dict) -> tuple[dict, int]:
-        """Call Groq API directly. Returns (data, status_code)."""
         api_key = os.environ.get("GROQ_API_KEY", "").strip()
         if not api_key:
             return {"error": "GROQ_API_KEY not set in .env"}, 400
@@ -64,7 +67,7 @@ def create_app(pipeline_data: dict) -> Flask:
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {api_key}",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "User-Agent": "Mozilla/5.0",
             },
             method="POST",
         )
@@ -81,7 +84,6 @@ def create_app(pipeline_data: dict) -> Flask:
             return {"error": str(e)}, 502
 
     def _call_ai_api(payload: dict) -> tuple[dict, int]:
-        """Call Groq API via proxy (if running) or directly. Returns (data, status_code)."""
         proxy_url = os.environ.get("AI_PROXY_URL", "").strip()
         use_proxy = proxy_url and os.environ.get("USE_AI_PROXY", "").lower() in ("1", "true", "yes")
 
@@ -95,20 +97,15 @@ def create_app(pipeline_data: dict) -> Flask:
                 )
                 with urllib.request.urlopen(req, timeout=90) as resp:
                     return json.loads(resp.read()), 200
-            except urllib.error.HTTPError as e:
-                try:
-                    err_body = json.loads(e.read().decode("utf-8", errors="replace"))
-                except Exception:
-                    err_body = {"error": f"HTTP {e.code}"}
-                return err_body, min(e.code, 502)
-            except (OSError, urllib.error.URLError, TimeoutError) as e:
-                # Proxy unreachable — fallback to direct Groq
-                print(f"  [AI] Proxy unreachable ({e}), falling back to Groq direct")
+            except (OSError, urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
+                print(f"  [AI] Proxy error ({e}), falling back to Groq direct")
                 return _call_groq_direct(payload)
             except Exception as e:
-                print(f"  [AI] Proxy error: {e}, falling back to Groq direct")
+                print(f"  [AI] Proxy error ({e}), falling back to Groq direct")
                 return _call_groq_direct(payload)
         return _call_groq_direct(payload)
+
+    # ── Routes ────────────────────────────────────────────────────────────────
 
     @app.route("/api/chat", methods=["POST"])
     def chat_proxy():
@@ -128,8 +125,7 @@ def create_app(pipeline_data: dict) -> Flask:
             return jsonify({"error": f"Cluster {cluster_id} not found."}), 404
 
         cluster_reviews = [r for r in reviews if r["cid"] == cluster_id]
-        total_reviews = len(reviews)
-        prompt = _build_insight_prompt(cluster, cluster_reviews, total_reviews)
+        prompt = _build_insight_prompt(cluster, cluster_reviews, len(reviews), _product_name[0])
 
         ai_payload = {
             "model": "llama-3.1-8b-instant",
@@ -144,52 +140,29 @@ def create_app(pipeline_data: dict) -> Flask:
 
     @app.route("/api/upload", methods=["POST"])
     def upload_and_process():
-        """Accept an .xlsx upload, run the full ML pipeline, update dashboard data."""
+        """Accept a file upload (xlsx/xls/csv/json/txt), run full ML pipeline."""
         f = request.files.get("file")
         if not f or not f.filename:
             return jsonify({"error": "No file uploaded."}), 400
-        if not f.filename.lower().endswith((".xlsx", ".xls")):
-            return jsonify({"error": "Only .xlsx / .xls files are supported."}), 400
 
-        tmp = tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False)
+        ext = Path(f.filename).suffix.lower()
+        allowed = {".xlsx", ".xls", ".csv", ".json", ".txt"}
+        if ext not in allowed:
+            return jsonify({"error": f"Unsupported file type '{ext}'. Accepted: xlsx, xls, csv, json, txt"}), 400
+
+        name = request.form.get("product_name", "").strip()
+        if name:
+            _product_name[0] = name
+
+        suffix = ext if ext != ".xls" else ".xls"
+        tmp = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
         try:
             f.save(tmp.name)
             tmp.close()
-
-            from src.parsers import parse_xlsx_reviews
-            raw = parse_xlsx_reviews(tmp.name)
+            raw = _parse_file(tmp.name, ext)
             if not raw:
                 return jsonify({"error": "No reviews found in the uploaded file."}), 400
-
-            review_dicts = [
-                {"id": i + 1, "name": name, "date": date, "text": text}
-                for i, (name, date, text) in enumerate(raw)
-            ]
-
-            from src.analysis import run_pipeline
-            json_tmp = tempfile.NamedTemporaryFile(suffix=".json", delete=False).name
-            pipeline_data = run_pipeline(review_dicts, output_path=json_tmp)
-            try:
-                Path(json_tmp).unlink(missing_ok=True)
-            except Exception:
-                pass
-
-            new_clusters, new_reviews = _transform_pipeline_data(pipeline_data)
-
-            clusters.clear()
-            clusters.extend(new_clusters)
-            reviews.clear()
-            reviews.extend(new_reviews)
-
-            return jsonify({
-                "ok": True,
-                "clusters": clusters,
-                "reviews": reviews,
-                "meta": {
-                    "total_reviews": len(reviews),
-                    "n_clusters": len(clusters),
-                },
-            })
+            return _run_and_respond(raw, clusters, reviews)
         except Exception as e:
             traceback.print_exc()
             return jsonify({"error": str(e)}), 500
@@ -199,10 +172,96 @@ def create_app(pipeline_data: dict) -> Flask:
             except Exception:
                 pass
 
+    @app.route("/api/upload-text", methods=["POST"])
+    def upload_text():
+        """Accept pasted plain text feedback, run ML pipeline."""
+        body = request.get_json(force=True)
+        text = (body.get("text") or "").strip()
+        if not text:
+            return jsonify({"error": "No text provided."}), 400
+
+        name = (body.get("product_name") or "").strip()
+        if name:
+            _product_name[0] = name
+
+        from src.parsers import parse_text_reviews
+        raw = parse_text_reviews(text)
+        if not raw:
+            return jsonify({"error": "Could not extract any reviews. Separate each review with a blank line."}), 400
+
+        try:
+            return _run_and_respond(raw, clusters, reviews)
+        except Exception as e:
+            traceback.print_exc()
+            return jsonify({"error": str(e)}), 500
+
     return app
 
 
-def _build_insight_prompt(cluster: dict, cluster_reviews: list, total_reviews: int) -> str:
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _parse_file(path: str, ext: str) -> list[tuple[str, str, str]]:
+    from src.parsers import (
+        parse_xlsx_reviews, parse_csv_reviews,
+        parse_json_reviews, parse_text_file, parse_docx_reviews,
+    )
+    dispatch = {
+        ".xlsx": parse_xlsx_reviews,
+        ".xls":  parse_xlsx_reviews,
+        ".csv":  parse_csv_reviews,
+        ".json": parse_json_reviews,
+        ".txt":  parse_text_file,
+        ".docx": parse_docx_reviews,
+    }
+    parser = dispatch.get(ext)
+    if parser is None:
+        raise ValueError(f"No parser for extension '{ext}'")
+    return parser(path)
+
+
+def _run_and_respond(
+    raw: list[tuple[str, str, str]],
+    clusters: list,
+    reviews: list,
+) -> "flask.Response":
+    from flask import jsonify
+
+    review_dicts = [
+        {"id": i + 1, "name": name, "date": date, "text": text}
+        for i, (name, date, text) in enumerate(raw)
+    ]
+
+    from src.analysis import run_pipeline
+    json_tmp = tempfile.NamedTemporaryFile(suffix=".json", delete=False).name
+    pipeline_data = run_pipeline(review_dicts, output_path=json_tmp)
+    try:
+        Path(json_tmp).unlink(missing_ok=True)
+    except Exception:
+        pass
+
+    new_clusters, new_reviews = _transform_pipeline_data(pipeline_data)
+    clusters.clear(); clusters.extend(new_clusters)
+    reviews.clear();  reviews.extend(new_reviews)
+
+    return jsonify({
+        "ok": True,
+        "clusters": clusters,
+        "reviews": reviews,
+        "meta": {
+            "total_reviews": len(reviews),
+            "n_clusters": len(clusters),
+        },
+    })
+
+
+def _build_insight_prompt(
+    cluster: dict,
+    cluster_reviews: list,
+    total_reviews: int,
+    product_name: str = "",
+) -> str:
+    product_ctx = f" for **{product_name}**" if product_name else ""
+
     signals_text = ", ".join(
         f'"{s["term"]}" (TF-IDF {s["tfidf"]:.2f}, in {s["pct"]:.0f}% of reviews)'
         for s in cluster.get("signals", [])[:6]
@@ -211,16 +270,21 @@ def _build_insight_prompt(cluster: dict, cluster_reviews: list, total_reviews: i
         f'"{p}" ({c}x)' for p, c in list(cluster.get("phrases", {}).items())[:5]
     )
 
-    sample_reviews = []
     reps = [r for r in cluster_reviews if r.get("rep")]
     others = [r for r in cluster_reviews if not r.get("rep")]
+    sample_reviews = []
+    churn_count = 0
     for r in (reps + others)[:8]:
-        sample_reviews.append(f'  - [{r["sent"]["l"]}, sev {r["sev"]["s"]}] "{r["text"][:300]}"')
+        churn_label = r.get("churn", {}).get("l", "None") if isinstance(r.get("churn"), dict) else "None"
+        if churn_label in ("High", "Medium"):
+            churn_count += 1
+        sample_reviews.append(
+            f'  - [{r["sent"]["l"]}, sev {r["sev"]["s"]}, churn:{churn_label}] "{r["text"][:300]}"'
+        )
     reviews_block = "\n".join(sample_reviews)
-
     pct_of_total = (cluster["count"] / total_reviews * 100) if total_reviews else 0
 
-    return f"""You are a senior product intelligence analyst. Analyse this cluster of app reviews and produce a structured actionable insight report.
+    return f"""You are a senior product intelligence analyst. Analyse this cluster of customer feedback{product_ctx} and produce a structured actionable insight report.
 
 ## Cluster Data
 - **Name:** {cluster["label"]}
@@ -230,6 +294,7 @@ def _build_insight_prompt(cluster: dict, cluster_reviews: list, total_reviews: i
 - **Avg actionability:** {cluster["actionability"]}
 - **Negative reviews:** {cluster["neg"]} · Positive: {cluster["pos"]}
 - **High-severity reviews:** {cluster["hsev"]}
+- **Churn-risk reviews in sample:** {churn_count}
 - **Taxonomy:** {cluster["l1"]} → {cluster["l2"]} → {cluster["l3"]} → {cluster["theme"]} → {cluster["subtheme"]}
 
 ## Discriminative Signals (TF-IDF)
@@ -238,33 +303,29 @@ def _build_insight_prompt(cluster: dict, cluster_reviews: list, total_reviews: i
 ## Repeated Phrases
 {phrases_text or "None detected."}
 
-## Sample Reviews
+## Sample Reviews (with churn risk labels)
 {reviews_block}
 
 ---
 
 Respond in EXACTLY this JSON format (no markdown fences, just raw JSON):
 {{
-  "problem_statement": "2-3 sentence plain-language description of the broken user experience — not keywords, but the actual pain",
-  "evidence": "Quantitative summary: review count, sentiment, severity, and 2-3 direct representative quotes from the reviews above",
-  "root_cause_hypothesis": "Your best inference about WHY this exists in the product — a structural/design/technical cause, not just restating the symptom",
-  "user_impact": "Concrete effects on trust, churn, conversion, app store rating — be specific and directional",
+  "problem_statement": "2-3 sentence plain-language description of the broken user experience",
+  "evidence": "Quantitative summary with 2-3 direct quotes from the reviews above — always cite the source review",
+  "root_cause_hypothesis": "Your best inference about WHY this exists — structural/design/technical cause",
+  "user_impact": "Concrete effects on trust, churn, retention, or revenue — be specific and directional",
   "recommended_actions": ["Action 1: specific implementable fix", "Action 2: ...", "Action 3: ..."],
   "priority": "Critical|High|Medium|Low",
-  "priority_reasoning": "1-2 sentences explaining the priority level based on severity, volume, and sentiment",
-  "slack_summary": "A ready-to-paste Slack message (plain text, with emoji). Format:\\n🔴/🟡/🟢 Cluster Name — PRIORITY\\n\\nProblem in 2 lines.\\n\\nStats line.\\nRepeated phrase line.\\n\\nTop fix recommendation.\\n\\n— Generated by Review Intelligence Platform"
+  "priority_reasoning": "1-2 sentences explaining the priority level based on severity, volume, churn signals",
+  "churn_signal": "Brief note on churn intent found in reviews, or 'No churn signals detected'",
+  "slack_summary": "Ready-to-paste Slack message (plain text). Format:\\n🔴/🟡/🟢 Cluster Name — PRIORITY\\n\\nProblem in 2 lines.\\n\\nStats line.\\n\\nTop fix recommendation.\\n\\n— Generated by VoC Intelligence Platform"
 }}"""
 
 
-# ── Pipeline → Dashboard transformer ────────────────────────────────────────
+# ── Pipeline → Dashboard transformer ─────────────────────────────────────────
 
 def _transform_pipeline_data(data: dict) -> tuple[list, list]:
-    """Convert ``run_pipeline()`` output to the dashboard's CLUSTERS / REVIEWS.
-
-    Handles both v3 (src/analysis/pipeline.py) and v4 (review_pipeline_v4.py)
-    output schemas transparently.
-    """
-    cluster_summary = data.get("cluster_summary", [])
+    cluster_summary  = data.get("cluster_summary", [])
     pipeline_reviews = data.get("reviews", [])
 
     clusters = []
@@ -274,23 +335,20 @@ def _transform_pipeline_data(data: dict) -> tuple[list, list]:
         taxonomy = cs.get("taxonomy", {})
 
         raw_signals = cs.get("signals", cs.get("pm_signals", []))
-        signals = []
-        for s in raw_signals:
-            signals.append({
+        signals = [
+            {
                 "term":  s.get("term", ""),
                 "tfidf": s.get("tfidf", 0),
                 "raw":   s.get("raw", s.get("raw_freq", 0)),
                 "pct":   s.get("pct", s.get("pct_of_cluster", 0)),
-            })
+            }
+            for s in raw_signals
+        ]
 
         raw_phrases = cs.get("phrases", cs.get("repeated_phrases", {}))
-        phrases = {}
-        for k, v in raw_phrases.items():
-            phrases[k] = v.get("count", v) if isinstance(v, dict) else v
+        phrases = {k: v.get("count", v) if isinstance(v, dict) else v for k, v in raw_phrases.items()}
 
-        top_kw = cs.get("top_keywords",
-                        cs.get("l3_keywords",
-                               cs.get("l1_keywords", [])))
+        top_kw = cs.get("top_keywords", cs.get("l3_keywords", cs.get("l1_keywords", [])))
 
         clusters.append({
             "id":            cs["cluster_id"],
@@ -317,20 +375,22 @@ def _transform_pipeline_data(data: dict) -> tuple[list, list]:
 
     reviews = []
     for r in pipeline_reviews:
-        sent = r.get("sentiment", {})
-        sev = r.get("severity", {})
-        act = r.get("actionability", {})
+        sent  = r.get("sentiment", {})
+        sev   = r.get("severity", {})
+        act   = r.get("actionability", {})
+        churn = r.get("churn_risk", {})
         reviews.append({
-            "id":   r["id"],
-            "name": r["name"],
-            "date": r["date"],
-            "cid":  r.get("cluster_id", -1),
-            "rep":  r.get("is_representative", False),
-            "conf": round(r.get("cluster_confidence", 0), 2),
-            "sent": {"c": round(sent.get("compound", 0), 2), "l": sent.get("label", "Neutral")},
-            "sev":  {"s": round(sev.get("score", 0), 1), "l": sev.get("label", "Low")},
-            "act":  {"s": round(act.get("score", 0), 2), "l": act.get("label", "Not actionable")},
-            "text": r["text"],
+            "id":    r["id"],
+            "name":  r["name"],
+            "date":  r["date"],
+            "cid":   r.get("cluster_id", -1),
+            "rep":   r.get("is_representative", False),
+            "conf":  round(r.get("cluster_confidence", 0), 2),
+            "sent":  {"c": round(sent.get("compound", 0), 2), "l": sent.get("label", "Neutral")},
+            "sev":   {"s": round(sev.get("score", 0), 1), "l": sev.get("label", "Low")},
+            "act":   {"s": round(act.get("score", 0), 2), "l": act.get("label", "Not actionable")},
+            "churn": {"s": round(churn.get("score", 0), 2), "l": churn.get("label", "None")},
+            "text":  r["text"],
         })
 
     return clusters, reviews

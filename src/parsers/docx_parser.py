@@ -35,12 +35,12 @@ _NOISE_PATTERNS = [
 
 # If a line matches this, everything from here on is a developer reply
 _DEVELOPER_REPLY_RE = re.compile(
-    r"\b(response from developer|developer response|reply from|emergent labs?)\b", re.I
+    r"\b(response from developer|developer response|reply from)\b", re.I
 )
 
-# Block names that are developer/company accounts, not real users — skip entirely
+# Block names that are generic developer/support accounts, not real users — skip entirely
 _DEVELOPER_NAMES = re.compile(
-    r"^(emergent\s*labs?|emergent\s*ai|developer|app\s*team|support\s*team)$", re.I
+    r"^(developer|app\s*team|support\s*team|the\s*team|app\s*support)$", re.I
 )
 
 

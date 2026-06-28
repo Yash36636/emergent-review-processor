@@ -25,7 +25,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from .scoring    import score_sentiment, score_severity, score_actionability
+from .scoring    import score_sentiment, score_severity, score_actionability, score_churn_risk
 from .embedding  import embed_texts, reduce_dimensions
 from .clustering import cluster_embeddings, compute_confidence, find_representatives
 from .labelling  import label_clusters
@@ -63,6 +63,7 @@ def run_pipeline(reviews: list[dict], output_path: str) -> dict:
             "sentiment":          score_sentiment(r["text"]),
             "severity":           score_severity(r["text"]),
             "actionability":      score_actionability(r["text"]),
+            "churn_risk":         score_churn_risk(r["text"]),
             "cluster_id":         None,
             "cluster_label":      None,
             "cluster_confidence": None,
