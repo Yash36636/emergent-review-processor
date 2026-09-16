@@ -30,15 +30,16 @@ def cluster_embeddings(
     from sklearn.cluster import HDBSCAN
 
     print("Running HDBSCAN clustering...")
-    # Target 5-8 meaningful clusters from ~175 reviews.
-    # ~8% of dataset per cluster avoids fragmentation without being too coarse.
-    min_size = max(8, len(reduced_embeddings) // 12)
+    n = len(reduced_embeddings)
+    # Discover natural theme count; do not force KMeans k.
+    min_size = max(8, n // 25)
+    min_samples = max(3, min_size // 4)
 
     clusterer = HDBSCAN(
         min_cluster_size=min_size,
-        min_samples=3,
+        min_samples=min_samples,
         metric="euclidean",
-        cluster_selection_method="leaf",   # "leaf" gives tighter, more even clusters
+        cluster_selection_method="eom",
     )
     clusterer.fit(reduced_embeddings)
 
@@ -120,6 +121,28 @@ def find_representatives(
         reps[cid] = best_idx
 
     return reps
+
+
+def ranked_representatives(
+    embeddings: np.ndarray,
+    labels: np.ndarray,
+    n: int = 12,
+) -> dict[int, list[int]]:
+    """
+    Rank reviews in each cluster by cosine similarity to the centroid.
+    Uses the original embedding space so "takes forever to open" and
+    "loading time is unbearable" can both sit near the same centre.
+    """
+    centroids = _compute_centroids(embeddings, labels)
+    ranked: dict[int, list[int]] = {}
+    for cid, centroid in centroids.items():
+        norm = np.linalg.norm(centroid) or 1.0
+        centre = centroid / norm
+        members = np.where(labels == cid)[0]
+        sims = embeddings[members] @ centre
+        order = np.argsort(sims)[::-1][:n]
+        ranked[int(cid)] = [int(members[i]) for i in order]
+    return ranked
 
 
 def _compute_centroids(

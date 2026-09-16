@@ -70,11 +70,25 @@ _VOTE_RULES: list[tuple[str, list[str]]] = [
         "they do not reply", "unresponsive", "support is gone",
         "no one responds",
     ]),
+    ("Quality", [
+        "poor quality", "bad quality", "quality is", "taste", "fresh",
+        "packaging", "stale", "damaged", "expired", "product quality",
+        "food quality", "spoiled", "item quality",
+    ]),
+    ("Experience", [
+        "delivery", "delivered", "late delivery", "driver",
+        "customer service", "first experience", "terrible experience",
+        "bad experience", "great experience", "worst experience",
+    ]),
+    ("App", [
+        "crash", "crashes", "crashed", "lag", "freeze", "frozen",
+        "glitch", "not loading", "blank screen", "app is slow",
+        "force close", "keeps crashing",
+    ]),
     ("Positive Experience", [
-        "enhanced my career", "great experience", "vibe coding tool",
+        "enhanced my career", "vibe coding tool",
         "vibe coding", "best coding app", "definitely the best",
-        "love the app", "badhiya", "best app ever", "highly recommend",
-        "god given", "eternally grow",
+        "badhiya", "god given", "eternally grow",
     ]),
 ]
 
@@ -94,8 +108,11 @@ _KW_FALLBACK: list[tuple[str, list[str]]] = [
     ("Billing & Credit Issues",   ["money", "scam", "charged", "overcharged",
                                    "subscription cost", "rip off"]),
     ("Support & Response Issues", ["no reply", "no response", "unresponsive"]),
-    ("Positive Experience",       ["career", "badhiya", "vibe coding", "wonderful",
-                                   "awesome", "grateful", "enhanced"]),
+    ("Quality",                   ["quality", "taste", "packaging", "stale", "fresh"]),
+    ("Experience",                ["delivery", "driver", "service", "experience"]),
+    ("App",                       ["crash", "lag", "glitch", "freeze", "blank screen"]),
+    ("Positive Experience",       ["career", "badhiya", "vibe coding", "grateful",
+                                   "enhanced"]),
 ]
 
 

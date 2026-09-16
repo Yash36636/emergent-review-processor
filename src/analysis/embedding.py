@@ -84,20 +84,24 @@ def reduce_dimensions(
     """
     import umap
 
-    print(f"UMAP reduction: 384 -> {n_components}D for clustering...")
+    n = len(embeddings)
+    cap = max(2, n - 2) if n > 3 else 2
+    n_neighbors = max(2, min(30, max(n // 12, 5), cap))
+
+    print(f"UMAP reduction: {embeddings.shape[1]} -> {n_components}D for clustering...")
     reducer = umap.UMAP(
         n_components=n_components,
-        n_neighbors=5,
+        n_neighbors=n_neighbors,
         min_dist=0.0,
         metric="cosine",
         random_state=42,
     )
     reduced = reducer.fit_transform(embeddings)
 
-    print("UMAP reduction: 384 -> 2D for visualisation...")
+    print("UMAP reduction: -> 2D for visualisation...")
     reducer_2d = umap.UMAP(
         n_components=2,
-        n_neighbors=5,
+        n_neighbors=n_neighbors,
         min_dist=0.15,
         metric="cosine",
         random_state=42,

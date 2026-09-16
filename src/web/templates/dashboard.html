@@ -75,39 +75,12 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;heigh
 /* ── CENTER ──────────────────────────────────────────────────── */
 .center-col{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 .content-area{flex:1;overflow-y:auto;display:flex;flex-direction:column}
-.view{display:none;flex-direction:column;gap:0}
-.view.active{display:flex}
+.view{display:none;flex-direction:column;gap:0;width:100%}
+.view.active{display:flex;flex:1;min-height:0}
 .view-header{padding:28px 32px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;gap:14px;flex-shrink:0}
 .view-title{font-family:'Instrument Serif',serif;font-size:28px;line-height:1;color:var(--text)}
 .view-sub{font-size:13px;color:var(--muted2);margin-top:5px;line-height:1.5}
 .view-body{padding:24px 32px;display:flex;flex-direction:column;gap:20px}
-
-/* ── INFERENCE AI ────────────────────────────────────────────── */
-.inference-panel{border-top:1px solid var(--border);background:var(--bg);padding:0;flex-shrink:0;display:flex;flex-direction:column}
-.inf-toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 32px;cursor:pointer;user-select:none;transition:background .15s}
-.inf-toggle:hover{background:rgba(255,255,255,.02)}
-.inf-toggle-label{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
-.inf-toggle-arrow{font-size:10px;color:var(--muted);transition:transform .2s}
-.inf-toggle-arrow.collapsed{transform:rotate(180deg)}
-.inf-body{padding:6px 32px 18px;display:flex;flex-direction:column;gap:8px;overflow:hidden;transition:max-height .3s ease,padding .3s ease,opacity .25s ease}
-.inf-body.collapsed{max-height:0;padding-top:0;padding-bottom:0;opacity:0;pointer-events:none}
-.inf-messages{display:flex;flex-direction:column;gap:10px;max-height:280px;overflow-y:auto;padding:4px 0 6px}
-.inf-messages:empty{display:none}
-.inf-messages::-webkit-scrollbar{width:3px}
-.inf-messages::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px}
-.inf-input-wrap{display:flex;align-items:flex-end;gap:10px;background:var(--s2);border:1px solid var(--border2);border-radius:18px;padding:10px 14px 10px 18px;transition:border-color .2s}
-.inf-input-wrap:focus-within{border-color:rgba(199,125,78,.35)}
-.inf-textarea{flex:1;background:transparent;border:none;outline:none;resize:none;font-family:'Inter',sans-serif;font-size:13.5px;color:var(--text);line-height:1.55;max-height:120px;overflow-y:auto;padding:0}
-.inf-textarea::placeholder{color:var(--muted)}
-.inf-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;padding-bottom:1px}
-.inf-send{width:32px;height:32px;background:var(--accent);border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;flex-shrink:0}
-.inf-send:hover{opacity:.85}
-.inf-send:disabled{opacity:.3;cursor:default}
-.inf-send svg{width:14px;height:14px;fill:#fff}
-.inf-msg{font-size:13px;line-height:1.6;max-width:85%}
-.inf-msg.user{align-self:flex-end;background:var(--s2);border:1px solid var(--border);border-radius:18px 18px 4px 18px;padding:10px 16px;color:var(--text)}
-.inf-msg.ai{align-self:flex-start;color:var(--muted2);padding:4px 2px;line-height:1.65}
-.inf-msg.ai strong{color:var(--accent)}
 
 /* ── CARDS ────────────────────────────────────────────────────── */
 .card{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
@@ -121,12 +94,17 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;heigh
 
 /* ── OPPORTUNITY TABLE ───────────────────────────────────────── */
 .opp-table{width:100%;border-collapse:collapse}
-.opp-table th{font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:0 14px 12px;border-bottom:1px solid var(--border)}
+.opp-table th{font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:8px 14px 12px;border-bottom:1px solid var(--border);white-space:nowrap;position:relative}
 .opp-table td{padding:13px 14px;border-bottom:1px solid var(--border);font-size:12.5px;vertical-align:middle}
 .opp-table tr:last-child td{border-bottom:none}
 .opp-table tr:hover td{background:rgba(255,255,255,.02)}
 .opp-bar-wrap{width:88px;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
 .opp-bar{height:100%;border-radius:3px}
+.info-i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:5px;border-radius:50%;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:9px;font-weight:600;font-family:'Inter',sans-serif;font-style:italic;line-height:1;cursor:help;vertical-align:middle;position:relative;padding:0;text-transform:none;letter-spacing:0}
+.info-i:hover,.info-i:focus,.info-i.open{color:var(--text);border-color:rgba(199,125,78,.55);outline:none}
+.info-i .info-bubble{display:none;position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:280px;padding:10px 12px;border-radius:10px;background:#2a2a2a;border:1px solid var(--border2);box-shadow:0 12px 32px rgba(0,0,0,.45);color:var(--text2);font-size:11.5px;font-weight:400;font-style:normal;letter-spacing:0;text-transform:none;line-height:1.5;white-space:normal;text-align:left}
+.info-i.tip-left .info-bubble{left:auto;right:0}
+.info-i:hover .info-bubble,.info-i:focus .info-bubble,.info-i.open .info-bubble{display:block}
 
 /* ── TAXONOMY TREE ───────────────────────────────────────────── */
 .tax-node{margin-bottom:2px}
@@ -174,7 +152,8 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;heigh
 
 /* ── SOURCE GRID ─────────────────────────────────────────────── */
 .source-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.source-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.source-card{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .15s}
+.source-card:hover{border-color:var(--accent)}
 .source-name{font-size:13px;font-weight:600}
 .source-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
 .source-status{font-family:'JetBrains Mono',monospace;font-size:9.5px;padding:3px 8px;border-radius:6px;align-self:flex-start}
@@ -185,17 +164,6 @@ body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;heigh
 .kg-name{font-size:12.5px;font-weight:500;flex:1}
 .kg-links{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
 div.divider{height:1px;background:var(--border);margin:10px 0}
-
-/* ── INSIGHT CARDS ────────────────────────────────────────────── */
-.insight-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
-.ins-header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-.ins-title{font-size:13.5px;font-weight:600;color:var(--text);flex:1;line-height:1.4}
-.ins-section{display:flex;flex-direction:column;gap:4px}
-.ins-label{font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.ins-body{font-size:13px;color:var(--muted2);line-height:1.65}
-.ins-body em{color:var(--text);font-style:italic}
-.ins-body strong{color:var(--text);font-weight:600}
-.ins-churn{font-size:12px;color:var(--churn);background:rgba(224,86,160,.07);border:1px solid rgba(224,86,160,.15);border-radius:8px;padding:8px 12px;margin-top:2px}
 
 /* ── UPLOAD VIEW ─────────────────────────────────────────────── */
 .upload-zone{border:2px dashed rgba(255,255,255,.10);border-radius:16px;padding:40px 32px;text-align:center;cursor:pointer;transition:all .25s;background:var(--s2)}
@@ -241,6 +209,22 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
 .impact-tile{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
 .impact-tile-val{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;color:var(--text)}
 .impact-tile-lbl{font-size:9px;font-weight:500;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+.pm-insight{margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--s2)}
+.pm-insight-row{margin-top:8px;font-size:12.5px;color:var(--muted2);line-height:1.55}
+.pm-insight-row strong{color:var(--text);font-weight:600;margin-right:6px}
+.pm-subtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pm-subtag{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--s3);color:var(--text2)}
+.pm-sum.neg{border-color:rgba(224,96,80,.18)}
+.pm-sum.churn{border-color:rgba(224,86,160,.22)}
+.pm-sum-hd{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.pm-sum.neg .pm-sum-hd{color:var(--crit)}
+.pm-sum.churn .pm-sum-hd{color:var(--churn)}
+.pm-sum-body{font-size:13px;color:var(--muted2);line-height:1.65}
+.pm-sum-body strong{color:var(--text);font-weight:600}
+.pm-insight{margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--s2)}
+.pm-insight p{font-size:13px;color:var(--text2);line-height:1.65;margin:0 0 10px}
+.pm-k{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+.pm-v{font-size:12.5px;color:var(--text);line-height:1.55}
 
 /* ── COLLAPSIBLE ─────────────────────────────────────────────── */
 .card-hd.collapsible{cursor:pointer;user-select:none;transition:background .15s}
@@ -248,6 +232,18 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
 .card-collapse-toggle{font-size:12px;color:var(--muted);transition:transform .2s;flex-shrink:0;margin-left:8px}
 .card.collapsed .card-collapse-toggle{transform:rotate(-90deg)}
 .card.collapsed .card-bd{display:none}
+
+.view-revs-btn{cursor:pointer;border:none;font:inherit}
+.view-revs-btn:hover{filter:brightness(1.15)}
+.reviews-modal{display:none;position:fixed;inset:0;z-index:80;align-items:stretch;justify-content:flex-end}
+.reviews-modal.open{display:flex}
+.reviews-modal-backdrop{flex:1;background:rgba(0,0,0,.55)}
+.reviews-modal-sheet{width:min(560px,100%);background:var(--s1);border-left:1px solid var(--border);display:flex;flex-direction:column;max-height:100vh}
+.reviews-modal-hd{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px}
+.reviews-modal-hd .card-hd-title{font-size:16px}
+.reviews-modal-filters{padding:12px 20px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border);align-items:center}
+.reviews-modal-filters .field-input{max-width:180px;padding:7px 10px;margin:0}
+.reviews-modal-body{flex:1;overflow-y:auto;padding:16px 20px}
 
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 </style>
@@ -280,25 +276,7 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
       <span class="nav-icon"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span class="nav-label">Insights &amp; Actions</span><span class="nav-badge badge-act">ACT</span>
     </div>
   </div>
-  <div class="sidebar-divider"></div>
-  <div class="sidebar-body">
-    <div class="rail-section">Themes</div>
-    <div id="rail-clusters"></div>
-    <div class="rail-section" style="margin-top:6px">Filters</div>
-    <div class="rail-item" id="filter-all" onclick="setFilter(-1)">
-      <div class="rail-dot" style="background:var(--muted2)"></div>
-      <div class="rail-label">All feedback</div>
-      <div class="rail-count" id="filter-all-count">0</div>
-    </div>
-    <div class="rail-section" style="margin-top:6px">Severity</div>
-    <div class="rail-item" onclick="filterSev('Critical')"><div class="rail-dot" style="background:var(--crit)"></div><div class="rail-label">Critical</div><div class="rail-count" id="sev-crit-count">0</div></div>
-    <div class="rail-item" onclick="filterSev('High')"><div class="rail-dot" style="background:var(--warn)"></div><div class="rail-label">High</div><div class="rail-count" id="sev-high-count">0</div></div>
-    <div class="rail-item" onclick="filterSev('Medium')"><div class="rail-dot" style="background:#e8c060"></div><div class="rail-label">Medium</div><div class="rail-count" id="sev-med-count">0</div></div>
-    <div class="rail-section" style="margin-top:6px">Churn Risk</div>
-    <div class="rail-item" onclick="filterChurn('High')"><div class="rail-dot" style="background:var(--churn)"></div><div class="rail-label">High churn risk</div><div class="rail-count" id="churn-high-count">0</div></div>
-    <div class="rail-item" onclick="filterChurn('Medium')"><div class="rail-dot" style="background:rgba(224,86,160,.5)"></div><div class="rail-label">Medium churn risk</div><div class="rail-count" id="churn-med-count">0</div></div>
-  </div>
-  <div class="sidebar-footer">
+  <div class="sidebar-footer" style="margin-top:auto">
     <div class="status-dot pulse"></div>
     <div class="nav-meta" id="nav-meta-text">0 reviews · 0 clusters</div>
   </div>
@@ -329,9 +307,9 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
         <div class="card-hd"><div class="card-hd-title">Data Sources</div></div>
         <div class="card-bd">
           <div class="source-grid" id="source-grid">
-            <div class="source-card"><div class="source-name" id="src-primary-name">No data loaded</div><div class="source-meta" id="src-primary-meta">Upload feedback to begin</div><div class="source-status" id="src-primary-status" style="background:rgba(122,117,111,.1);color:var(--muted)">○ EMPTY</div></div>
-            <div class="source-card"><div class="source-name">Zendesk Tickets</div><div class="source-meta">Export as CSV, upload above</div><div class="source-status status-enrich">○ CONNECT</div></div>
-            <div class="source-card"><div class="source-name">App Store Reviews</div><div class="source-meta">Export as CSV, upload above</div><div class="source-status status-enrich">○ CONNECT</div></div>
+            <div class="source-card" onclick="showView('upload')"><div class="source-name" id="src-primary-name">No data loaded</div><div class="source-meta" id="src-primary-meta">Upload feedback to begin</div><div class="source-status" id="src-primary-status" style="background:rgba(122,117,111,.1);color:var(--muted)">○ EMPTY</div></div>
+            <div class="source-card" onclick="showView('upload')"><div class="source-name">Zendesk Tickets</div><div class="source-meta">Export as CSV, then upload here</div><div class="source-status status-enrich">○ CONNECT</div></div>
+            <div class="source-card" onclick="showView('upload')"><div class="source-name">App Store Reviews</div><div class="source-meta">Export as CSV, then upload here</div><div class="source-status status-enrich">○ CONNECT</div></div>
           </div>
         </div>
       </div>
@@ -363,7 +341,7 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
     <div class="view-body">
       <div class="card">
         <div class="card-hd">
-          <div class="card-hd-title">Taxonomy — L1 → L2 → L3 → Theme</div>
+          <div class="card-hd-title">Taxonomy — area → theme</div>
         </div>
         <div class="card-bd" id="tax-tree"></div>
       </div>
@@ -397,12 +375,18 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
     </div>
     <div class="view-body">
       <div class="metric-row" id="opp-metrics"></div>
-      <div class="card">
+      <div class="card" style="overflow:visible">
         <div class="card-hd"><div class="card-hd-title">Cluster Opportunity Table</div><div style="font-size:11px;color:var(--muted)">sorted by review count</div></div>
-        <div class="card-bd" style="padding:0">
+        <div class="card-bd" style="padding:0;overflow:visible">
           <table class="opp-table" style="width:100%">
             <thead><tr>
-              <th style="padding-left:14px">Theme</th><th>Reviews</th><th>Priority</th><th>Avg Sentiment</th><th>High Severity</th><th>Churn Risk</th><th>Top Signal</th>
+              <th style="padding-left:14px">Theme <button type="button" class="info-i" aria-label="How Theme is defined"><span class="info-bubble">Semantic cluster from review embeddings (UMAP + HDBSCAN), then named by the LLM from representative reviews. Reviews with the same meaning can share a theme even if they do not share keywords.</span>i</button></th>
+              <th>Reviews <button type="button" class="info-i" aria-label="How Reviews is calculated"><span class="info-bubble">Count of unique reviews assigned to this theme after cleaning and dropping exact duplicate text.</span>i</button></th>
+              <th>Priority <button type="button" class="info-i" aria-label="How Priority is calculated"><span class="info-bubble">Score out of 100 from four parts of this theme:<br>45% opportunity = (share of all reviews) × (share of this theme that is negative) × 100, capped<br>30% average severity (0–1 keyword score: crashes, fraud, “broken”, etc.)<br>15% share of reviews with High/Medium churn-risk language<br>10% volume (how large the theme is)<br><br>The number is this raw score × 100. The bar is that score relative to the highest theme in the table.</span>i</button></th>
+              <th>Avg Sentiment <button type="button" class="info-i" aria-label="How Avg Sentiment is calculated"><span class="info-bubble">Mean VADER compound score for reviews in this theme, from −1 (negative) to +1 (positive). Values ≥ +0.05 count as positive; ≤ −0.05 as negative.</span>i</button></th>
+              <th>High Severity <button type="button" class="info-i tip-left" aria-label="How High Severity is calculated"><span class="info-bubble">Number of reviews whose severity keyword scan is High or Critical — for example crashes, fraud, data loss, or “completely broken”.</span>i</button></th>
+              <th>Churn Risk <button type="button" class="info-i tip-left" aria-label="How Churn Risk is calculated"><span class="info-bubble">Number of reviews with High or Medium leave-intent language, such as cancel, switch, uninstall, never again, or competitor.</span>i</button></th>
+              <th>Top Signal <button type="button" class="info-i tip-left" aria-label="How Top Signal is defined"><span class="info-bubble">The TF-IDF term most distinctive to this cluster versus other clusters. It is a keyword clue, not how the cluster was formed — clustering uses embeddings.</span>i</button></th>
             </tr></thead>
             <tbody id="opp-tbody"></tbody>
           </table>
@@ -420,7 +404,7 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
     <div class="view-header">
       <div>
         <div class="view-title">Insights &amp; Actions</div>
-        <div class="view-sub">AI-generated PM insight per theme — with roadmap recommendations and churn analysis</div>
+        <div class="view-sub">Each theme’s need, pain, and churn — no priority ranking on this page</div>
       </div>
       <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
         <button class="act-btn" onclick="collapseAllClusterCards()" id="collapse-all-btn" style="font-size:11px;padding:5px 12px">▾ Collapse all</button>
@@ -435,18 +419,32 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
     <div class="view-header">
       <div>
         <div class="view-title">Upload Feedback</div>
-        <div class="view-sub">Import customer feedback from any source — columns auto-detected, full ML pipeline runs</div>
+        <div class="view-sub">Clean → embed → UMAP/HDBSCAN → Groq theme naming and PM insights</div>
       </div>
     </div>
     <div class="view-body">
 
       <div class="card">
-        <div class="card-hd"><div class="card-hd-title">Product Context</div><div style="font-size:11px;color:var(--muted)">Optional — improves AI insight quality</div></div>
+        <div class="card-hd"><div class="card-hd-title">Product Context</div><div style="font-size:11px;color:var(--muted)">Optional — labels this dataset</div></div>
         <div class="card-bd">
           <div class="field-group">
             <div class="field-label">Product or Company Name</div>
             <input type="text" class="field-input" id="product-name-input" placeholder="e.g. Zomato, Notion, Slack, Meesho…" style="max-width:400px">
           </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-hd-title">Groq LLM</div>
+          <div id="llm-status-pill" class="source-status status-enrich">CHECKING</div>
+        </div>
+        <div class="card-bd">
+          <div class="field-group" style="margin-bottom:8px">
+            <div class="field-label">API key</div>
+            <input type="password" class="field-input" id="groq-key-input" placeholder="Already saved on the server — paste only to replace" autocomplete="off" style="max-width:480px">
+          </div>
+          <div class="upload-sub">Used as the analysis brain: distinct themes (Quality, App, Experience) and separate negative vs churn summaries.</div>
         </div>
       </div>
 
@@ -470,6 +468,10 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
               <div class="upload-title">Drop your file here or click to browse</div>
               <div class="upload-sub">Supports <strong style="color:var(--text)">.xlsx · .csv · .json · .txt</strong><br>Any file with a review/text/feedback column — name and date optional</div>
               <button class="upload-btn" onclick="event.stopPropagation();document.getElementById('file-input').click()">Choose File</button>
+              <div style="margin-top:14px">
+                <button class="upload-btn secondary" type="button" onclick="event.stopPropagation();loadSampleData()" id="sample-btn">▶ Load sample reviews</button>
+              </div>
+              <div class="upload-sub" style="margin-top:12px">If Choose File does nothing (embedded browser), use <strong style="color:var(--text)">Paste Text</strong> or the sample button.</div>
             </div>
             <div id="col-map-preview" style="display:none;margin-top:14px">
               <div style="font-size:10px;font-weight:500;color:var(--muted);margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase">Column Detection</div>
@@ -536,31 +538,27 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
 
 </div><!-- /content-area -->
 
-  <!-- ═══════════════════════════════════════════════════════════
-       INFERENCE AI
-       ═══════════════════════════════════════════════════════════ -->
-  <div class="inference-panel" id="inference-panel">
-    <div class="inf-toggle" onclick="toggleChat()">
-      <div class="inf-toggle-label"><span style="width:6px;height:6px;border-radius:50%;background:var(--act);display:inline-block"></span> Inference AI</div>
-      <span class="inf-toggle-arrow" id="chat-arrow">&#9650;</span>
-    </div>
-    <div class="inf-body" id="chat-body">
-      <div class="inf-messages" id="chat-msgs"></div>
-      <div class="inf-input-wrap">
-        <textarea class="inf-textarea" id="chat-inp" rows="1"
-          placeholder="Ask about themes, churn signals, top issues…"
-          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chat()}"
-          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
-        <div class="inf-actions">
-          <button class="inf-send" id="send-btn" onclick="chat()">
-            <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
 </div><!-- /center-col -->
+
+<div id="reviews-modal" class="reviews-modal" aria-hidden="true">
+  <div class="reviews-modal-backdrop" onclick="closeThemeReviews()"></div>
+  <div class="reviews-modal-sheet" role="dialog" aria-labelledby="reviews-modal-title">
+    <div class="reviews-modal-hd">
+      <div style="flex:1;min-width:0">
+        <div class="card-hd-title" id="reviews-modal-title">Reviews</div>
+        <div class="view-sub" id="reviews-modal-sub" style="margin-top:4px"></div>
+      </div>
+      <button type="button" class="act-btn" onclick="closeThemeReviews()">✕ Close</button>
+    </div>
+    <div class="reviews-modal-filters">
+      <button type="button" class="src-pill active" id="rf-all" onclick="setThemeReviewFilter('all')">All</button>
+      <button type="button" class="src-pill" id="rf-neg" onclick="setThemeReviewFilter('neg')">Negative</button>
+      <button type="button" class="src-pill" id="rf-churn" onclick="setThemeReviewFilter('churn')">Churn risk</button>
+      <input type="search" class="field-input" id="reviews-modal-search" placeholder="Search text…" oninput="renderThemeReviewList()">
+    </div>
+    <div class="reviews-modal-body" id="reviews-modal-list"></div>
+  </div>
+</div>
 
 <script>
 // ══════════════════════════════════════════════════════════════════════════════
@@ -568,27 +566,16 @@ textarea.field-input{resize:vertical;min-height:180px;line-height:1.6}
 // ══════════════════════════════════════════════════════════════════════════════
 let CLUSTERS = {{ clusters_json | safe }};
 let REVIEWS  = {{ reviews_json | safe }};
-let PRODUCT_NAME = {{ ('"' + product_name + '"') if product_name else '""' }};
-
-const insightCache = {};
+let PRODUCT_NAME = {{ (product_name or "") | tojson }};
 
 // ── COUNTS ──────────────────────────────────────────────────────────────────
+function themeName(c) {
+  return (c && (c.theme || c.l3 || c.label)) || 'Theme';
+}
+
 function updateCounts() {
-  const critCount  = REVIEWS.filter(r => r.sev?.l === 'Critical').length;
-  const highCount  = REVIEWS.filter(r => r.sev?.l === 'High').length;
-  const medCount   = REVIEWS.filter(r => r.sev?.l === 'Medium').length;
-  const churnHigh  = REVIEWS.filter(r => r.churn?.l === 'High').length;
-  const churnMed   = REVIEWS.filter(r => r.churn?.l === 'Medium').length;
   const churnTotal = REVIEWS.filter(r => r.churn?.l === 'High' || r.churn?.l === 'Medium').length;
-
-  document.getElementById('filter-all-count').textContent = REVIEWS.length;
-  document.getElementById('sev-crit-count').textContent = critCount;
-  document.getElementById('sev-high-count').textContent = highCount;
-  document.getElementById('sev-med-count').textContent = medCount;
-  document.getElementById('churn-high-count').textContent = churnHigh;
-  document.getElementById('churn-med-count').textContent = churnMed;
   document.getElementById('nav-meta-text').textContent = `${REVIEWS.length} reviews · ${CLUSTERS.length} themes`;
-
   document.getElementById('m-total').textContent    = REVIEWS.length;
   document.getElementById('m-clusters').textContent = CLUSTERS.length;
   document.getElementById('m-churn').textContent    = churnTotal;
@@ -615,39 +602,21 @@ function showView(name) {
   if (tab) tab.classList.add('active');
 }
 
-// ── LEFT RAIL ────────────────────────────────────────────────────────────────
-function buildRail() {
-  const rail = document.getElementById('rail-clusters');
-  rail.innerHTML = '';
-  CLUSTERS.forEach(c => {
-    const el = document.createElement('div');
-    el.className = 'rail-item'; el.id = `rail-${c.id}`;
-    el.innerHTML = `<div class="rail-dot" style="background:${c.color}"></div><div class="rail-label">${c.label.split(' ').slice(0,3).join(' ')}</div><div class="rail-count">${c.count}</div>`;
-    el.onclick = () => setFilter(c.id);
-    rail.appendChild(el);
-  });
-}
-buildRail();
-
-function setFilter(id) {
-  document.querySelectorAll('.rail-item').forEach(el => el.classList.remove('active'));
-  if (id === -1) document.getElementById('filter-all').classList.add('active');
-  else { const el = document.getElementById(`rail-${id}`); if (el) el.classList.add('active'); }
-  if (id >= 0) { showView('understand'); selectCluster(id); }
-}
-
-function filterSev(sev) {
-  const revs = REVIEWS.filter(r => r.sev?.l === sev);
-  alert(`${revs.length} reviews with severity "${sev}":\n\n` + revs.slice(0,8).map(r => `• ${r.name}: ${r.text.slice(0,80)}…`).join('\n'));
-}
-
-function filterChurn(level) {
-  const revs = REVIEWS.filter(r => r.churn?.l === level);
-  alert(`${revs.length} reviews with ${level} churn risk:\n\n` + revs.slice(0,8).map(r => `• ${r.name}: ${r.text.slice(0,80)}…`).join('\n'));
-}
-
 // ── OVERVIEW (UNIFY) VIEW ────────────────────────────────────────────────────
 function buildOverviewView() {
+  const emptyMsg = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px">No data loaded yet — upload feedback or load the sample</div>';
+  if (!REVIEWS.length) {
+    document.getElementById('churn-feed').innerHTML = emptyMsg;
+    document.getElementById('unify-review-feed').innerHTML = emptyMsg;
+    document.getElementById('src-primary-name').textContent = 'No data loaded';
+    document.getElementById('src-primary-meta').textContent = 'Upload feedback to begin';
+    const st = document.getElementById('src-primary-status');
+    st.className = 'source-status';
+    st.style.cssText = 'background:rgba(122,117,111,.1);color:var(--muted)';
+    st.textContent = '○ EMPTY';
+    return;
+  }
+
   const churnRevs = REVIEWS.filter(r => r.churn?.l === 'High' || r.churn?.l === 'Medium')
     .sort((a,b) => (b.churn?.s||0) - (a.churn?.s||0));
   const churnFeed = document.getElementById('churn-feed');
@@ -656,7 +625,7 @@ function buildOverviewView() {
   } else {
     churnFeed.innerHTML = churnRevs.slice(0,20).map(r => {
       const cl = CLUSTERS.find(c => c.id === r.cid);
-      const clLabel = cl ? cl.label.split(' ').slice(0,2).join(' ') : 'Unclustered';
+      const clLabel = cl ? themeName(cl) : 'Unclustered';
       const churnColor = r.churn?.l === 'High' ? 'var(--churn)' : 'rgba(224,86,160,.6)';
       return `<div class="rev-card">
         <div class="rev-hd">
@@ -673,7 +642,7 @@ function buildOverviewView() {
   const feedEl = document.getElementById('unify-review-feed');
   feedEl.innerHTML = [...REVIEWS].sort((a,b) => (b.sev?.s||0) - (a.sev?.s||0)).slice(0,50).map(r => {
     const cl = CLUSTERS.find(c => c.id === r.cid);
-    const clShort = cl ? cl.label.split(' ').slice(0,2).join(' ') : 'Unclustered';
+    const clShort = cl ? themeName(cl) : 'Unclustered';
     const churnBadge = r.churn?.l !== 'None' ? `<span class="churn-badge">⚠ ${r.churn?.l}</span>` : '';
     return `<div class="rev-card ${r.rep?'rep':''}">
       <div class="rev-hd">
@@ -694,6 +663,40 @@ function buildOverviewView() {
 buildOverviewView();
 
 // ── TAXONOMY TREE ────────────────────────────────────────────────────────────
+function _taxNorm(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function _skipL2(l1, l2, l3Groups) {
+  const n1 = _taxNorm(l1), n2 = _taxNorm(l2);
+  const generic = new Set(['satisfaction','general','uncategorized','positive feedback','product experience','user satisfaction','praise','mixed','other','issues']);
+  if (n2.includes(' / ') && Object.keys(l3Groups).length === 1) return true;
+  const l3s = Object.keys(l3Groups);
+  if (l3s.length === 1) {
+    const n3 = _taxNorm(l3s[0]);
+    if (n2 === n3 || n2.includes(n3) || n3.includes(n2)) return true;
+  }
+  return false;
+}
+
+function _appendL3Rows(parent, l3Groups) {
+  Object.entries(l3Groups).forEach(([l3Label, cls]) => {
+    const mCount  = cls.reduce((a,c) => a+c.count, 0);
+    const primary = cls.reduce((b,c) => c.count > b.count ? c : b, cls[0]);
+    const cNode = document.createElement('div'); cNode.className = 'tax-node';
+    const cRow  = document.createElement('div'); cRow.className = 'tax-row';
+    cRow.innerHTML = `<span class="tax-chevron" style="opacity:0">▶</span><span class="tax-pill" style="background:${primary.color}22;color:${primary.color}">THEME</span><span class="tax-name">${l3Label}</span><span class="tax-cnt">${mCount}</span>`;
+    cRow.onclick = e => {
+      e.stopPropagation();
+      document.querySelectorAll('.tax-row').forEach(r => r.classList.remove('selected'));
+      cRow.classList.add('selected');
+      selectCluster(primary.id);
+    };
+    cNode.appendChild(cRow);
+    parent.appendChild(cNode);
+  });
+}
+
 function buildTaxTree(targetEl, clusters) {
   targetEl.innerHTML = '';
   if (!clusters.length) {
@@ -702,7 +705,7 @@ function buildTaxTree(targetEl, clusters) {
   }
   const l1G = {};
   clusters.forEach(c => {
-    const l1 = c.l1 || 'Uncategorized', l2 = c.l2 || 'Uncategorized', l3 = c.l3 || c.label || 'Uncategorized';
+    const l1 = c.l1 || 'Uncategorized', l2 = c.l2 || 'Uncategorized', l3 = themeName(c);
     if (!l1G[l1]) l1G[l1] = {};
     if (!l1G[l1][l2]) l1G[l1][l2] = {};
     if (!l1G[l1][l2][l3]) l1G[l1][l2][l3] = [];
@@ -719,29 +722,18 @@ function buildTaxTree(targetEl, clusters) {
     l1Node.appendChild(l1Row); l1Node.appendChild(l1Ch);
 
     Object.entries(l2s).forEach(([l2, l3Groups]) => {
+      if (_skipL2(l1, l2, l3Groups)) {
+        _appendL3Rows(l1Ch, l3Groups);
+        return;
+      }
       const l2Node = document.createElement('div'); l2Node.className = 'tax-node';
       const l2Row  = document.createElement('div'); l2Row.className = 'tax-row';
       const l2Total = Object.values(l3Groups).flat().reduce((a,c) => a+c.count, 0);
-      l2Row.innerHTML = `<span class="tax-chevron">▶</span><span class="tax-pill" style="background:rgba(155,112,245,.12);color:var(--purple)">L2</span><span class="tax-name">${l2}</span><span class="tax-cnt">${l2Total}</span>`;
-      const l2Ch = document.createElement('div'); l2Ch.className = 'tax-children';
+      l2Row.innerHTML = `<span class="tax-chevron open">▶</span><span class="tax-pill" style="background:rgba(155,112,245,.12);color:var(--purple)">L2</span><span class="tax-name">${l2}</span><span class="tax-cnt">${l2Total}</span>`;
+      const l2Ch = document.createElement('div'); l2Ch.className = 'tax-children open';
       l2Row.onclick = e => { e.stopPropagation(); l2Ch.classList.toggle('open'); l2Row.querySelector('.tax-chevron').classList.toggle('open'); };
       l2Node.appendChild(l2Row); l2Node.appendChild(l2Ch);
-
-      Object.entries(l3Groups).forEach(([l3Label, cls]) => {
-        const mCount  = cls.reduce((a,c) => a+c.count, 0);
-        const primary = cls.reduce((b,c) => c.count > b.count ? c : b, cls[0]);
-        const cNode = document.createElement('div'); cNode.className = 'tax-node';
-        const cRow  = document.createElement('div'); cRow.className = 'tax-row';
-        cRow.innerHTML = `<span class="tax-chevron" style="opacity:0">▶</span><span class="tax-pill" style="background:${primary.color}22;color:${primary.color}">L3</span><span class="tax-name">${l3Label}</span><span class="tax-cnt">${mCount}</span>`;
-        cRow.onclick = e => {
-          e.stopPropagation();
-          document.querySelectorAll('.tax-row').forEach(r => r.classList.remove('selected'));
-          cRow.classList.add('selected');
-          selectCluster(primary.id);
-        };
-        cNode.appendChild(cRow);
-        l2Ch.appendChild(cNode);
-      });
+      _appendL3Rows(l2Ch, l3Groups);
       l1Ch.appendChild(l2Node);
     });
     targetEl.appendChild(l1Node);
@@ -756,7 +748,7 @@ function selectCluster(id) {
   const revs = REVIEWS.filter(r => r.cid === id).sort((a,b) => (b.sev?.s||0) - (a.sev?.s||0));
   const detailCard = document.getElementById('cluster-detail-card');
   detailCard.style.display = 'block';
-  document.getElementById('detail-title').textContent = c.label;
+  document.getElementById('detail-title').textContent = themeName(c);
 
   const sentColor = c.sentiment >= 0.05 ? 'var(--act)' : c.sentiment <= -0.05 ? 'var(--crit)' : 'var(--warn)';
   const churnCount = revs.filter(r => r.churn?.l === 'High' || r.churn?.l === 'Medium').length;
@@ -780,24 +772,84 @@ function selectCluster(id) {
   document.getElementById('detail-phrases').innerHTML = Object.entries(c.phrases||{})
     .map(([phrase, cnt]) => `<div class="phrase-chip">"${phrase}" <span>×${cnt}</span></div>`).join('');
 
-  document.getElementById('detail-reviews').innerHTML = revs.map(r => {
-    const sc  = r.sev?.l === 'Critical' ? 'var(--crit)' : r.sev?.l === 'High' ? 'var(--warn)' : r.sev?.l === 'Medium' ? '#e8c060' : 'var(--muted)';
-    const stc = r.sent?.l === 'Positive' ? 'var(--act)' : r.sent?.l === 'Negative' ? 'var(--crit)' : 'var(--warn)';
-    const churnBadge = r.churn?.l !== 'None' ? `<span class="churn-badge">⚠ ${r.churn?.l} Churn</span>` : '';
-    return `<div class="rev-card ${r.rep?'rep':''}">
-      <div class="rev-hd">
-        <div class="rev-name">${r.rep?'★ ':''}${r.name}</div>
-        ${churnBadge}
-        <span class="pill" style="background:${sc}22;color:${sc}">${r.sev?.l||'Low'}</span>
-        <span class="pill" style="background:${stc}22;color:${stc}">${(r.sent?.c||0)>0?'+':''}${(r.sent?.c||0).toFixed(2)}</span>
-        <span style="font-size:11px;color:var(--muted)">${r.date||''}</span>
-      </div>
-      <div class="rev-txt">${r.text}</div>
-    </div>`;
-  }).join('');
+  document.getElementById('detail-reviews').innerHTML = revs.map(renderReviewCard).join('');
 
   detailCard.scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
+
+function renderReviewCard(r) {
+  const sc  = r.sev?.l === 'Critical' ? 'var(--crit)' : r.sev?.l === 'High' ? 'var(--warn)' : r.sev?.l === 'Medium' ? '#e8c060' : 'var(--muted)';
+  const stc = r.sent?.l === 'Positive' ? 'var(--act)' : r.sent?.l === 'Negative' ? 'var(--crit)' : 'var(--warn)';
+  const churnBadge = r.churn?.l && r.churn.l !== 'None' ? `<span class="churn-badge">⚠ ${r.churn.l} Churn</span>` : '';
+  return `<div class="rev-card ${r.rep?'rep':''}">
+    <div class="rev-hd">
+      <div class="rev-name">${r.rep?'★ ':''}${_escHtml(r.name || 'Anonymous')}</div>
+      ${churnBadge}
+      <span class="pill" style="background:${sc}22;color:${sc}">${r.sev?.l||'Low'}</span>
+      <span class="pill" style="background:${stc}22;color:${stc}">${(r.sent?.c||0)>0?'+':''}${(r.sent?.c||0).toFixed(2)}</span>
+      <span style="font-size:11px;color:var(--muted)">${_escHtml(r.date||'')}</span>
+    </div>
+    <div class="rev-txt">${_escHtml(r.text || '')}</div>
+  </div>`;
+}
+
+let _themeReviewFilter = 'all';
+let _themeReviewClusterId = null;
+
+function openThemeReviews(id) {
+  const c = CLUSTERS.find(x => x.id === id);
+  if (!c) return;
+  _themeReviewClusterId = id;
+  _themeReviewFilter = 'all';
+  const modal = document.getElementById('reviews-modal');
+  document.getElementById('reviews-modal-title').textContent = themeName(c);
+  document.getElementById('reviews-modal-search').value = '';
+  ['all','neg','churn'].forEach(f => {
+    const el = document.getElementById('rf-' + f);
+    if (el) el.classList.toggle('active', f === 'all');
+  });
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  renderThemeReviewList();
+}
+
+function closeThemeReviews() {
+  const modal = document.getElementById('reviews-modal');
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  _themeReviewClusterId = null;
+}
+
+function setThemeReviewFilter(filter) {
+  _themeReviewFilter = filter;
+  ['all','neg','churn'].forEach(f => {
+    const el = document.getElementById('rf-' + f);
+    if (el) el.classList.toggle('active', f === filter);
+  });
+  renderThemeReviewList();
+}
+
+function renderThemeReviewList() {
+  const id = _themeReviewClusterId;
+  const list = document.getElementById('reviews-modal-list');
+  const sub = document.getElementById('reviews-modal-sub');
+  if (id == null) { list.innerHTML = ''; return; }
+  const q = (document.getElementById('reviews-modal-search').value || '').trim().toLowerCase();
+  let revs = REVIEWS.filter(r => r.cid === id);
+  if (_themeReviewFilter === 'neg') revs = revs.filter(r => r.sent?.l === 'Negative');
+  if (_themeReviewFilter === 'churn') revs = revs.filter(r => r.churn?.l === 'High' || r.churn?.l === 'Medium');
+  if (q) revs = revs.filter(r => (r.text || '').toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q));
+  revs.sort((a,b) => (b.sev?.s||0) - (a.sev?.s||0));
+  const total = REVIEWS.filter(r => r.cid === id).length;
+  sub.textContent = `${revs.length} of ${total} reviews`;
+  list.innerHTML = revs.length
+    ? revs.map(renderReviewCard).join('')
+    : '<div style="font-size:13px;color:var(--muted);padding:20px;text-align:center">No reviews match this filter</div>';
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeThemeReviews();
+});
 
 // ── OPPORTUNITY VIEW ──────────────────────────────────────────────────────────
 function buildOpportunityView() {
@@ -808,7 +860,7 @@ function buildOpportunityView() {
 
   document.getElementById('opp-metrics').innerHTML = `
     <div class="metric-tile"><div class="metric-val" style="color:var(--crit)">P1</div><div class="metric-lbl">Top Priority</div></div>
-    <div class="metric-tile"><div class="metric-val" style="color:var(--warn)">${Math.round((topC?.priority||0)*100)}</div><div class="metric-lbl">${(topC?.label||'Priority').split(' ')[0]} Score</div></div>
+    <div class="metric-tile"><div class="metric-val" style="color:var(--warn)">${Math.round((topC?.priority||0)*100)}</div><div class="metric-lbl">${themeName(topC).split(' ')[0]} Score</div></div>
     <div class="metric-tile"><div class="metric-val" style="color:var(--act)">${pR}%</div><div class="metric-lbl">Positive Rate</div></div>
     <div class="metric-tile"><div class="metric-val" style="color:var(--churn)">${churnN}</div><div class="metric-lbl">Churn Risk Reviews</div></div>`;
 
@@ -817,13 +869,14 @@ function buildOpportunityView() {
   const maxScore = Math.max(...CLUSTERS.map(c => c.priority), 0.01);
   sorted.forEach(c => {
     const pctW    = Math.round((c.priority / maxScore) * 100);
+    const rawPri  = Math.round((c.priority || 0) * 100);
     const sc      = c.priority > 0.6 ? 'var(--crit)' : c.priority > 0.3 ? 'var(--warn)' : 'var(--act)';
     const sentVal = (c.sentiment >= 0 ? '+' : '') + c.sentiment.toFixed(2);
     const churnRevs = REVIEWS.filter(r => r.cid === c.id && (r.churn?.l === 'High' || r.churn?.l === 'Medium')).length;
     tbody.innerHTML += `<tr>
-      <td style="padding-left:14px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.color};margin-right:8px;vertical-align:middle"></span>${c.label}</td>
-      <td><span class="pill" style="background:${c.color}18;color:${c.color}">${c.count}</span></td>
-      <td><div style="display:flex;align-items:center;gap:8px"><div class="opp-bar-wrap"><div class="opp-bar" style="width:${pctW}%;background:${sc}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${sc}">${pctW}</span></div></td>
+      <td style="padding-left:14px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.color};margin-right:8px;vertical-align:middle"></span>${themeName(c)}</td>
+      <td><button type="button" class="pill view-revs-btn" style="background:${c.color}18;color:${c.color}" onclick="openThemeReviews(${c.id})">${c.count} · view</button></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="opp-bar-wrap"><div class="opp-bar" style="width:${pctW}%;background:${sc}"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${sc}">${rawPri}</span></div></td>
       <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${c.sentiment>=0?'var(--act)':'var(--crit)'}">${sentVal}</td>
       <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--warn)">${c.hsev||0}</td>
       <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--churn)">${churnRevs || '—'}</td>
@@ -837,17 +890,138 @@ function buildOpportunityView() {
   sorted.forEach(c => {
     const w = Math.round(c.count / maxCnt * 100);
     demandEl.innerHTML += `<div style="display:flex;align-items:center;gap:12px">
-      <div style="width:170px;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.label}</div>
-      <div style="flex:1;height:24px;background:var(--s2);border-radius:6px;overflow:hidden;border:1px solid var(--border)">
+      <div style="width:170px;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${themeName(c)}</div>
+      <div style="flex:1;height:24px;background:var(--s2);border-radius:6px;overflow:hidden;border:1px solid var(--border);cursor:pointer" onclick="openThemeReviews(${c.id})">
         <div style="height:100%;width:${w}%;background:${c.color};border-radius:6px;display:flex;align-items:center;padding:0 10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(0,0,0,.7);font-weight:600;min-width:48px">${c.count} reviews</div>
       </div>
-      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);width:48px;text-align:right">P=${Math.round(c.priority*100)}</div>
+      <button type="button" class="act-btn" style="flex-shrink:0;padding:4px 10px;font-size:11px" onclick="openThemeReviews(${c.id})">View</button>
     </div>`;
   });
 }
 buildOpportunityView();
 
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.info-i');
+  document.querySelectorAll('.info-i.open').forEach(b => { if (b !== btn) b.classList.remove('open'); });
+  if (btn) {
+    e.preventDefault();
+    e.stopPropagation();
+    btn.classList.toggle('open');
+  }
+});
+
 // ── ACT VIEW ──────────────────────────────────────────────────────────────────
+const _PM_STOP = new Set(('the a an and or but to of in on for is it this that with was were are be as at by from my i we you they them their our me im ive been have has had not no so if just very really about can could would should get got also there then than too into over after before out up down all any some only own same other than being did does doing will wont dont doesnt didnt cant cannot already still even much many more most because while when what which who how why').split(' '));
+
+function _escHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function _pmTokens(text) {
+  return String(text).toLowerCase()
+    .replace(/[^a-z0-9\s']/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length > 2 && !_PM_STOP.has(w));
+}
+
+function _pmPhrases(texts) {
+  const counts = {};
+  for (const t of texts) {
+    const words = _pmTokens(t);
+    const seen = new Set();
+    for (let i = 0; i < words.length; i++) {
+      const uni = words[i];
+      if (!seen.has(uni)) { counts[uni] = (counts[uni] || 0) + 1; seen.add(uni); }
+      if (i < words.length - 1) {
+        const bg = words[i] + ' ' + words[i + 1];
+        if (!seen.has(bg)) { counts[bg] = (counts[bg] || 0) + 1; seen.add(bg); }
+      }
+      if (i < words.length - 2) {
+        const tg = words[i] + ' ' + words[i + 1] + ' ' + words[i + 2];
+        if (!seen.has(tg)) { counts[tg] = (counts[tg] || 0) + 1; seen.add(tg); }
+      }
+    }
+  }
+  const minDocs = texts.length >= 4 ? 2 : 1;
+  return Object.entries(counts)
+    .filter(([k, v]) => v >= minDocs && (k.includes(' ') || k.length > 4))
+    .sort((a, b) => (b[1] - a[1]) || (b[0].length - a[0].length))
+    .slice(0, 5)
+    .map(([k]) => k);
+}
+
+function _pmQuotes(reviews, n) {
+  const ranked = [...reviews].sort((a, b) =>
+    ((b.churn?.s || 0) + (b.sev?.s || 0) - (b.sent?.c || 0)) -
+    ((a.churn?.s || 0) + (a.sev?.s || 0) - (a.sent?.c || 0))
+  );
+  const out = [];
+  for (const r of ranked) {
+    let t = (r.text || '').replace(/\s+/g, ' ').trim();
+    if (t.length < 20) continue;
+    const key = _pmTokens(t).slice(0, 8).join(' ');
+    if (out.some(q => _pmTokens(q).slice(0, 8).join(' ') === key)) continue;
+    if (t.length > 160) t = t.slice(0, 157) + '…';
+    out.push(t);
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+function renderThemeInsight(c) {
+  const has = c.description || c.customer_need || c.pain_point || c.recommended_action;
+  if (!has) return '';
+  const tags = (c.subthemes || []).map(s => `<span class="pm-subtag">${_escHtml(s)}</span>`).join('');
+  const row = (label, val) => val
+    ? `<div class="pm-insight-row"><strong>${label}</strong>${_escHtml(val)}</div>`
+    : '';
+  return `<div class="pm-insight">
+    ${c.l1 ? `<div class="pm-insight-row"><strong>Area</strong>${_escHtml(c.l1)}${c.share ? ' · ' + (c.share*100).toFixed(1) + '% of reviews' : ''}</div>` : ''}
+    ${c.description ? `<div class="pm-insight-row">${_escHtml(c.description)}</div>` : ''}
+    ${row('Need', c.customer_need)}
+    ${row('Pain', c.pain_point)}
+    ${row('What works', c.positive_driver)}
+    ${row('Root cause', c.likely_root_cause)}
+    ${row('Action', c.recommended_action)}
+    ${tags ? `<div class="pm-subtags">${tags}</div>` : ''}
+  </div>`;
+}
+
+function summarizeReviewSet(reviews, kind, usedQuotes, insight) {
+  const n = reviews.length;
+  const title = kind === 'churn' ? 'Churn-risk summary' : 'Negative-review summary';
+  if (insight && (insight.summary || (insight.quotes || []).length)) {
+    const quoteHtml = (insight.quotes || []).map(q => `<div class="pm-quote">“${_escHtml(q)}”</div>`).join('');
+    return `<div class="pm-sum ${kind === 'churn' ? 'churn' : 'neg'}">
+      <div class="pm-sum-hd">${title} · ${n}</div>
+      <div class="pm-sum-body">${_escHtml(insight.summary || '')}</div>
+      ${quoteHtml}
+    </div>`;
+  }
+  if (!reviews.length) return '';
+  const ranked = kind === 'churn'
+    ? [...reviews].sort((a,b) => (b.churn?.s||0) - (a.churn?.s||0))
+    : reviews;
+  const skip = new Set((usedQuotes || []).map(q => (q || '').slice(0, 80).toLowerCase()));
+  const quotes = _pmQuotes(ranked, 2).filter(q => !skip.has(q.slice(0, 80).toLowerCase()));
+  let lead;
+  if (kind === 'churn') {
+    lead = n === 1
+      ? '1 customer is signalling they will cancel or switch — this is leave-intent, not just a complaint.'
+      : `${n} customers are signalling they will cancel or switch — this is leave-intent, not just a complaint.`;
+  } else {
+    lead = n === 1
+      ? '1 review in this theme is negative. This card covers what is broken, not whether they will leave.'
+      : `${n} reviews in this theme are negative. This card covers what is broken, not whether they will leave.`;
+  }
+  const quoteHtml = quotes.map(q => `<div class="pm-quote">“${_escHtml(q)}”</div>`).join('');
+  return `<div class="pm-sum ${kind === 'churn' ? 'churn' : 'neg'}">
+    <div class="pm-sum-hd">${title} · ${n}</div>
+    <div class="pm-sum-body">${lead}</div>
+    ${quoteHtml}
+  </div>`;
+}
+
 function buildActView() {
   const aEl = document.getElementById('alerts-container');
   aEl.innerHTML = '';
@@ -858,26 +1032,33 @@ function buildActView() {
   }
 
   [...CLUSTERS].sort((a,b) => b.count - a.count).forEach(c => {
-    const churnRevs = REVIEWS.filter(r => r.cid === c.id && (r.churn?.l === 'High' || r.churn?.l === 'Medium')).length;
-    let sevL, sevCls;
-    if (c.priority > 0.55)      { sevL='CRITICAL'; sevCls='crit'; }
-    else if (c.priority > 0.3)  { sevL='HIGH'; sevCls='warn'; }
-    else                        { sevL='LOW'; sevCls='ok'; }
+    const clusterRevs = REVIEWS.filter(r => r.cid === c.id);
+    const churnList = clusterRevs.filter(r => r.churn?.l === 'High' || r.churn?.l === 'Medium');
+    const negList = clusterRevs.filter(r => r.sent?.l === 'Negative');
+    const churnRevs = churnList.length;
 
     const tT  = (c.signals||[]).slice(0,4).map(s => s.term).join(', ');
     const pT  = REVIEWS.length ? (c.count / REVIEWS.length * 100).toFixed(1) : '0';
     const cR  = churnRevs > 0 ? `${churnRevs} reviews` : 'Low';
+    const negHtml = summarizeReviewSet(negList, 'neg', [], c.neg_insight);
+    const usedNegQuotes = (c.neg_insight && c.neg_insight.quotes) || [];
+    const churnHtml = summarizeReviewSet(churnList, 'churn', usedNegQuotes, c.churn_insight);
+    const insightBlock = renderThemeInsight(c);
+    const summaries = insightBlock + negHtml + churnHtml;
+    const emptyNote = (!negList.length && !churnList.length)
+      ? '<div class="pm-sum" style="margin-top:14px"><div class="pm-sum-body">No negative or churn-risk reviews in this theme — feedback here is largely neutral or positive.</div></div>'
+      : '';
 
     aEl.innerHTML += `<div class="card" id="alert-card-${c.id}" style="margin-bottom:14px">
-      <div class="card-hd collapsible" onclick="toggleClusterCard('alert-card-${c.id}')" style="background:${sevCls==='crit'?'rgba(224,96,80,.03)':sevCls==='warn'?'rgba(224,160,64,.03)':'rgba(92,185,122,.03)'}">
+      <div class="card-hd collapsible" onclick="toggleClusterCard('alert-card-${c.id}')">
         <div style="display:flex;align-items:center;gap:10px">
           <div style="width:8px;height:8px;border-radius:50%;background:${c.color}"></div>
-          <div class="card-hd-title">${c.label}</div>
-          <div style="font-size:11px;color:var(--muted)">${c.count} reviews · Priority ${Math.round(c.priority*100)}/100</div>
+          <div class="card-hd-title">${themeName(c)}</div>
+          <div style="font-size:11px;color:var(--muted)">${c.count} reviews</div>
           ${churnRevs > 0 ? `<span class="churn-badge">⚠ ${churnRevs} churn risk</span>` : ''}
         </div>
         <div style="display:flex;align-items:center;gap:8px">
-          <div class="pill" style="background:${sevCls==='crit'?'rgba(224,96,80,.10)':sevCls==='warn'?'rgba(224,160,64,.10)':'rgba(92,185,122,.10)'};color:${sevCls==='crit'?'var(--crit)':sevCls==='warn'?'var(--warn)':'var(--act)'}">${sevL}</div>
+          <button type="button" class="act-btn" onclick="event.stopPropagation();openThemeReviews(${c.id})">View ${c.count} reviews</button>
           <div class="card-collapse-toggle">▾</div>
         </div>
       </div>
@@ -888,10 +1069,7 @@ function buildActView() {
           <div class="impact-tile"><div class="impact-tile-val">${pT}%</div><div class="impact-tile-lbl">Of feedback</div></div>
           <div class="impact-tile"><div class="impact-tile-val">${c.neg||0}</div><div class="impact-tile-lbl">Negative reviews</div></div>
         </div>
-        <div class="alert-actions">
-          <button class="act-btn primary" id="gen-btn-${c.id}" onclick="generateInsight(${c.id})">⚡ Generate Insight</button>
-        </div>
-        <div id="insight-${c.id}" style="margin-top:8px"></div>
+        ${summaries}${emptyNote}
       </div>
     </div>`;
   });
@@ -916,57 +1094,6 @@ function updateCollapseBtn() {
   const allCollapsed = [...cards].every(c => c.classList.contains('collapsed'));
   const btn = document.getElementById('collapse-all-btn');
   if (btn) btn.textContent = allCollapsed ? '▸ Expand all' : '▾ Collapse all';
-}
-
-// ── INSIGHT GENERATION ────────────────────────────────────────────────────────
-async function generateInsight(clusterId) {
-  if (insightCache[clusterId]) {
-    document.getElementById(`insight-${clusterId}`).innerHTML = insightCache[clusterId];
-    return;
-  }
-  const btn = document.getElementById(`gen-btn-${clusterId}`);
-  btn.disabled = true; btn.textContent = 'Generating…';
-
-  try {
-    const res = await fetch('/api/generate-insight', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({cluster_id: clusterId})
-    });
-    const data = await res.json();
-    if (data.error) { btn.textContent = 'Error — Retry'; btn.disabled = false; return; }
-
-    let parsed;
-    try { parsed = JSON.parse(data.insight); } catch { parsed = null; }
-
-    let html;
-    if (parsed && parsed.problem_statement) {
-      const pColor = parsed.priority === 'Critical' ? 'var(--crit)' : parsed.priority === 'High' ? 'var(--warn)' : parsed.priority === 'Medium' ? '#e08050' : 'var(--act)';
-      const churnHtml = parsed.churn_signal && parsed.churn_signal !== 'No churn signals detected'
-        ? `<div class="ins-section"><div class="ins-label">Churn Signal</div><div class="ins-churn">⚠ ${parsed.churn_signal}</div></div>`
-        : '';
-      html = `<div class="insight-card" style="animation:fadeIn .3s">
-        <div class="ins-header">
-          <div class="ins-title">${parsed.problem_statement.slice(0,120)}</div>
-          <div class="pill" style="background:${pColor}18;color:${pColor}">${parsed.priority||'Medium'}</div>
-        </div>
-        <div class="ins-section"><div class="ins-label">Problem</div><div class="ins-body">${parsed.problem_statement}</div></div>
-        <div class="ins-section"><div class="ins-label">Evidence (cited from reviews)</div><div class="ins-body">${parsed.evidence}</div></div>
-        ${churnHtml}
-        <div class="ins-section"><div class="ins-label">Root Cause</div><div class="ins-body">${parsed.root_cause_hypothesis}</div></div>
-        <div class="ins-section"><div class="ins-label">User Impact</div><div class="ins-body">${parsed.user_impact}</div></div>
-        <div class="ins-section"><div class="ins-label">Recommended Actions</div><div class="ins-body">${(parsed.recommended_actions||[]).map((a,i) => `${i+1}. ${a}`).join('<br>')}</div></div>
-      </div>`;
-    } else {
-      html = `<div class="insight-card" style="animation:fadeIn .3s"><div class="ins-body">${(data.insight||'').replace(/\n/g,'<br>')}</div></div>`;
-    }
-
-    insightCache[clusterId] = html;
-    document.getElementById(`insight-${clusterId}`).innerHTML = html;
-    btn.textContent = '✓ Generated'; btn.disabled = true;
-  } catch(e) {
-    btn.textContent = 'Error — Retry'; btn.disabled = false;
-  }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -997,6 +1124,20 @@ function handleFile(file) {
   const ext = file.name.split('.').pop().toLowerCase();
 
   if (['xlsx','xls'].includes(ext)) {
+    if (typeof XLSX === 'undefined') {
+      document.getElementById('col-map-preview').style.display = 'block';
+      const setColUI = (id, val, ok) => {
+        const el = document.getElementById(id);
+        el.textContent = val;
+        el.className = 'col-map-val ' + (ok ? 'ok' : 'miss');
+      };
+      setColUI('cm-text', 'Will be detected on the server', true);
+      setColUI('cm-name', 'Will be detected on the server', true);
+      setColUI('cm-date', 'Will be detected on the server', true);
+      addLog(`✓ Loaded "${file.name}" — click Analyse Reviews`, 'ok');
+      document.getElementById('process-progress').style.display = 'block';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = e => {
       const wb = XLSX.read(e.target.result, {type:'array'});
@@ -1082,8 +1223,52 @@ function setProgress(pct, label) {
   document.getElementById('progress-label').textContent = label;
 }
 
+async function ensureGroqKey() {
+  const el = document.getElementById('groq-key-input');
+  const key = (el && el.value || '').trim();
+  if (!key) return;
+  try {
+    const res = await fetch('/api/llm-key', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({key}),
+    });
+    const data = await res.json();
+    setLlmPill(!!data.llm);
+    el.value = '';
+  } catch (e) {
+    console.warn('Could not save Groq key', e);
+  }
+}
+
+function setLlmPill(on) {
+  const pill = document.getElementById('llm-status-pill');
+  if (!pill) return;
+  if (on) {
+    pill.textContent = 'CONNECTED';
+    pill.className = 'source-status status-live';
+  } else {
+    pill.textContent = 'NOT SET';
+    pill.className = 'source-status status-enrich';
+  }
+}
+
+async function refreshLlmStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    setLlmPill(!!data.llm);
+  } catch (e) {
+    setLlmPill(false);
+  }
+}
+
 async function processUploadedData() {
-  if (!_uploadedFile) return;
+  if (!_uploadedFile) {
+    alert('Choose a file first, or click Load sample reviews.');
+    return;
+  }
+  await ensureGroqKey();
   const btn = document.getElementById('process-btn');
   btn.disabled = true; btn.textContent = 'Processing…';
   document.getElementById('process-progress').style.display = 'block';
@@ -1099,7 +1284,7 @@ async function processUploadedData() {
 
   try {
     setProgress(20, 'Running ML pipeline…');
-    addLog('Running: VADER sentiment · severity scoring · HDBSCAN clustering · TF-IDF signals · churn detection…', '');
+    addLog('Running: clean → embed → UMAP/HDBSCAN → Groq theme naming → pain/opportunity…', '');
 
     const res  = await fetch('/api/upload', { method:'POST', body:formData });
     const data = await res.json();
@@ -1112,7 +1297,7 @@ async function processUploadedData() {
     }
 
     setProgress(80, 'Rebuilding dashboard…');
-    addLog(`✓ Pipeline complete: ${data.meta.total_reviews} reviews → ${data.meta.n_clusters} themes.`, 'ok');
+    addLog(`✓ Pipeline complete: ${data.meta.total_reviews} reviews → ${data.meta.n_clusters} themes${data.meta.llm ? ' · Groq LLM on' : ''}.`, 'ok');
     rebuildDashboard(data.clusters, data.reviews, pName);
     setProgress(100, 'Done!');
     addLog(`✓ Dashboard updated.`, 'ok');
@@ -1137,6 +1322,7 @@ async function processTextInput() {
 
   setProgress(10, 'Parsing text…');
   const pName = document.getElementById('product-name-input').value.trim();
+  await ensureGroqKey();
 
   try {
     setProgress(20, 'Running ML pipeline on server…');
@@ -1157,7 +1343,7 @@ async function processTextInput() {
     }
 
     setProgress(80, 'Rebuilding dashboard…');
-    addLog(`✓ Pipeline complete: ${data.meta.total_reviews} reviews → ${data.meta.n_clusters} themes.`, 'ok');
+    addLog(`✓ Pipeline complete: ${data.meta.total_reviews} reviews → ${data.meta.n_clusters} themes${data.meta.llm ? ' · Groq LLM on' : ''}.`, 'ok');
     rebuildDashboard(data.clusters, data.reviews, pName);
     setProgress(100, 'Done!');
     addLog(`✓ Dashboard updated.`, 'ok');
@@ -1181,112 +1367,11 @@ function rebuildDashboard(newClusters, newReviews, productName) {
   }
 
   updateCounts();
-  buildRail();
   buildOverviewView();
   buildTaxTree(document.getElementById('tax-tree'), CLUSTERS);
   document.getElementById('cluster-detail-card').style.display = 'none';
   buildOpportunityView();
-  Object.keys(insightCache).forEach(k => delete insightCache[k]);
   buildActView();
-
-  // Update chat system prompt
-  updateChatSystem();
-  msgs.length = 0;
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// INFERENCE AI
-// ══════════════════════════════════════════════════════════════════════════════
-const msgs = [];
-const chatMsgs = document.getElementById('chat-msgs');
-let SYSTEM = '';
-
-function updateChatSystem() {
-  const cSum = CLUSTERS.map(c => ({
-    id:c.id, label:c.label, count:c.count, priority:c.priority,
-    sentiment:c.sentiment, neg:c.neg, hsev:c.hsev,
-    topSignals:(c.signals||[]).slice(0,4).map(s=>s.term),
-    phrases:Object.keys(c.phrases||{}).slice(0,3),
-  })).slice(0,12);
-
-  const rSamp = REVIEWS.filter(r=>r.rep).slice(0,15).map(r => ({
-    id:r.id, cluster:r.cid, text:r.text.slice(0,200),
-    sev:r.sev?.l, sent:r.sent?.c, churn:r.churn?.l,
-  }));
-
-  const churnCount = REVIEWS.filter(r => r.churn?.l === 'High' || r.churn?.l === 'Medium').length;
-  const productCtx = PRODUCT_NAME ? ` for "${PRODUCT_NAME}"` : '';
-
-  SYSTEM = `You are Inference AI — product intelligence assistant${productCtx}. You have:
-
-THEMES (${CLUSTERS.length}): ${JSON.stringify(cSum)}
-SAMPLE REVIEWS (${rSamp.length} of ${REVIEWS.length}): ${JSON.stringify(rSamp)}
-CHURN RISK: ${churnCount} reviews with churn signals
-
-SCORING: Sentiment VADER -1..+1; Severity Critical/High/Medium/Low; Churn None/Low/Medium/High.
-
-RULES:
-- Be concise and direct. Max 4-5 sentences unless asked to elaborate.
-- Always cite cluster names, scores, review counts, and verbatim quotes.
-- When asked about churn, highlight reviews with churn labels.
-- When asked what to fix, rank by priority and churn risk.
-- Use **bold** for cluster names and numbers, and "quotes" for verbatim text.`;
-}
-updateChatSystem();
-
-function appendMsg(role, html) {
-  const d = document.createElement('div');
-  d.className = `inf-msg ${role}`;
-  d.innerHTML = html;
-  chatMsgs.appendChild(d);
-  chatMsgs.scrollTop = chatMsgs.scrollHeight;
-  chatMsgs.style.display = chatMsgs.children.length ? 'flex' : 'none';
-  return d;
-}
-
-function showThinking() {
-  const d = document.createElement('div');
-  d.className = 'inf-msg ai'; d.id = 'thinking';
-  d.innerHTML = `<span style="letter-spacing:.15em;color:var(--muted);font-size:16px;animation:pulse 1.5s infinite">···</span>`;
-  chatMsgs.appendChild(d);
-  chatMsgs.scrollTop = chatMsgs.scrollHeight;
-  chatMsgs.style.display = 'flex';
-}
-
-async function chat() {
-  const inp = document.getElementById('chat-inp');
-  const text = inp.value.trim();
-  if (!text) return;
-  inp.value = ''; inp.style.height = 'auto';
-  const btn = document.getElementById('send-btn'); btn.disabled = true;
-
-  appendMsg('user', text);
-  msgs.push({role:'user', content:text});
-  showThinking();
-
-  try {
-    const res = await fetch('/api/chat', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'llama-3.1-8b-instant', max_tokens:1000, messages:[{role:'system', content:SYSTEM}, ...msgs.slice(-10)]})
-    });
-    const data = await res.json();
-    document.getElementById('thinking')?.remove();
-    const reply = data.choices?.[0]?.message?.content || "Couldn't get a response.";
-    msgs.push({role:'assistant', content:reply});
-    appendMsg('ai', reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>'));
-  } catch(e) {
-    document.getElementById('thinking')?.remove();
-    appendMsg('ai', `Error: ${e.message}`);
-  }
-  btn.disabled = false;
-}
-
-function toggleChat() {
-  const body  = document.getElementById('chat-body');
-  const arrow = document.getElementById('chat-arrow');
-  body.classList.toggle('collapsed');
-  arrow.classList.toggle('collapsed');
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1307,7 +1392,7 @@ function exportExcel() {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(revRows), 'Reviews');
 
   const csRows = CLUSTERS.map(c => ({
-    ID:c.id, Theme:c.label, Reviews:c.count, Priority:c.priority,
+    ID:c.id, Theme:themeName(c), Reviews:c.count, Priority:c.priority,
     'Avg Sentiment':c.sentiment, 'Avg Severity':c.severity,
     'Avg Actionability':c.actionability, Negative:c.neg, Positive:c.pos,
     'High Severity':c.hsev, 'Top Signal':c.signals?.[0]?.term||'',
@@ -1340,6 +1425,41 @@ function exportJSON() {
   a.download = 'voc_analysis.json'; a.click();
   URL.revokeObjectURL(a.href);
 }
+
+async function loadSampleData() {
+  const btn = document.getElementById('sample-btn');
+  btn.disabled = true; btn.textContent = 'Analysing sample…';
+  document.getElementById('process-progress').style.display = 'block';
+  document.getElementById('process-log').innerHTML = '';
+  setProgress(15, 'Loading sample reviews…');
+  addLog('Loading 32 demo reviews (checkout, performance, support, search)…', '');
+  await ensureGroqKey();
+  try {
+    setProgress(30, 'Running ML pipeline… this can take a minute on first run');
+    const res = await fetch('/api/sample', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      addLog('Error: ' + (data.error || 'Server error'), 'err');
+      setProgress(0, 'Failed');
+      btn.disabled = false; btn.textContent = '▶ Load sample reviews';
+      return;
+    }
+    setProgress(85, 'Rebuilding dashboard…');
+    addLog(`✓ Pipeline complete: ${data.meta.total_reviews} reviews → ${data.meta.n_clusters} themes${data.meta.llm ? ' · Groq LLM on' : ''}.`, 'ok');
+    rebuildDashboard(data.clusters, data.reviews, 'Demo Shop');
+    setProgress(100, 'Done!');
+    document.getElementById('export-card').style.display = 'block';
+    btn.disabled = false; btn.textContent = '▶ Load sample reviews';
+    setTimeout(() => showView('unify'), 400);
+  } catch (e) {
+    addLog('Error: ' + e.message, 'err');
+    setProgress(0, 'Failed');
+    btn.disabled = false; btn.textContent = '▶ Load sample reviews';
+  }
+}
+
+refreshLlmStatus();
+if (!REVIEWS.length) showView('upload');
 </script>
 </body>
 </html>

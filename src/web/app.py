@@ -7,21 +7,58 @@ Routes
   GET  /api/data              → JSON: clusters + reviews
   POST /api/upload            → Upload file (xlsx/xls/csv/json/txt), run ML pipeline
   POST /api/upload-text       → Upload raw pasted text, run ML pipeline
-  POST /api/chat              → Groq AI chatbot proxy
-  POST /api/generate-insight  → Generate per-cluster PM insight via Groq
+  POST /api/sample            → Run pipeline on built-in demo reviews
 """
 
 import json
-import os
 import tempfile
 import traceback
-import urllib.request
-import urllib.error
 from pathlib import Path
 
 from flask import Flask, render_template, request, jsonify
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+except ImportError:
+    pass
+
 _TEMPLATE_DIR = Path(__file__).parent / "templates"
+
+_SAMPLE_REVIEWS = [
+    ("Priya S", "2026-01-04", "Checkout keeps failing at payment. I entered my card twice and got 'transaction declined' even though my bank approved it. Lost a cart of ₹2,400."),
+    ("Rahul M", "2026-01-05", "Payment gateway times out every time I try UPI. The spinner just hangs and then says payment failed. Extremely frustrating."),
+    ("Ananya K", "2026-01-06", "I was charged twice for the same order. Support said they would refund but nothing has come through in 5 days. Never using this checkout again."),
+    ("Vikram P", "2026-01-07", "COD option disappeared at the last step. I rely on cash on delivery and now I cannot complete my order at all."),
+    ("Neha R", "2026-01-08", "Saved cards don't load on checkout. I have to type 16 digits every single time. Please fix the payment page."),
+    ("Amit T", "2026-01-09", "Wallet balance is not applying at checkout. I have ₹500 in wallet but the payable amount does not change."),
+    ("Sana H", "2026-01-10", "After OTP the page reloads and my cart is empty. I have tried three times. Payment flow is completely broken."),
+    ("Karan D", "2026-01-11", "International cards are rejected with no explanation. Your checkout error messages are useless."),
+    ("Meera L", "2026-01-12", "The app is painfully slow. Home feed takes 8-10 seconds to load on WiFi. I am about to switch to a competitor."),
+    ("Arjun N", "2026-01-13", "Search results take forever and then show a blank screen. Performance has gotten worse after the last update."),
+    ("Divya C", "2026-01-14", "Scrolling the product list stutters constantly. Feels like the app is using too much memory and then crashes."),
+    ("Rohit J", "2026-01-15", "App crashes when I open notifications. Happens every day. I have to reinstall just to use it."),
+    ("Isha B", "2026-01-16", "Images on product pages load as grey boxes. Slow network handling is terrible. I cannot see what I am buying."),
+    ("Nikhil V", "2026-01-17", "Launch time is over 12 seconds on Android. This is unusable. Please optimize startup."),
+    ("Pooja G", "2026-01-18", "The app freezes when I filter by price. I wait, nothing happens, then it force-closes."),
+    ("Siddharth A", "2026-01-19", "Offline mode just shows a spinner forever instead of cached content. Very slow experience overall."),
+    ("Fatima Q", "2026-01-20", "Customer support never replies. I raised a ticket 8 days ago about a missing refund and still silence."),
+    ("Harsh W", "2026-01-21", "Chatbot only repeats FAQs and cannot escalate to a human. I need someone to actually help with my order."),
+    ("Leela Y", "2026-01-22", "Called support three times, got disconnected twice, and the agent had no order history. Worst support experience."),
+    ("Omar Z", "2026-01-23", "Email support bounced. Live chat says 'all agents busy' for hours. I am cancelling my subscription."),
+    ("Kavya E", "2026-01-24", "Your help centre articles are outdated. The refund policy page still talks about a feature you removed."),
+    ("Manish F", "2026-01-25", "Ticket #4412 has been 'in progress' for two weeks. No update. I will switch if this is not resolved."),
+    ("Riya U", "2026-01-26", "Support asked me to send the same screenshots four times. There is no ownership of issues."),
+    ("Dev S", "2026-01-27", "I cannot reach anyone on weekends. For a paid product, 24/7 support should actually exist."),
+    ("Tara I", "2026-01-28", "Search is useless. I type exact product names and get unrelated results. Filters do not stick."),
+    ("Yash C", "2026-01-29", "There is no way to save a search. I have to re-enter the same keywords every time. Please add saved searches."),
+    ("Bhavya M", "2026-01-30", "Wishlist items disappear after logout. Also missing a recently viewed section which every competitor has."),
+    ("Aditya R", "2026-01-31", "Cannot sort by rating on search results. The ranking feels random and I cannot find quality products."),
+    ("Sneha P", "2026-02-01", "Voice search is missing and the keyboard suggestions are irrelevant. Discovery is broken."),
+    ("Gaurav K", "2026-02-02", "No dark mode, no export of order history, and no bulk cancel. Basic features are missing."),
+    ("Nisha T", "2026-02-03", "Category pages don't show how many items match a filter until after I click. Search UX needs a redesign."),
+    ("Varun L", "2026-02-04", "I want email alerts when a waitlisted item is back. That feature does not exist and I keep checking manually."),
+]
 
 _CLUSTER_COLORS = [
     "#f05454", "#9b70f5", "#f0a030", "#f07840",
@@ -35,6 +72,8 @@ _product_name = [""]  # mutable container so inner functions can update it
 def create_app(pipeline_data: dict) -> Flask:
     app = Flask(__name__, template_folder=str(_TEMPLATE_DIR))
     app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
+    app.config["TEMPLATES_AUTO_RELOAD"] = True
+    app.jinja_env.auto_reload = True
 
     clusters, reviews = _transform_pipeline_data(pipeline_data)
 
@@ -55,88 +94,33 @@ def create_app(pipeline_data: dict) -> Flask:
             "product_name": _product_name[0],
         })
 
-    # ── AI helpers ────────────────────────────────────────────────────────────
+    @app.route("/api/status")
+    def api_status():
+        from src.analysis.llm import groq_configured
+        return jsonify({
+            "reviews": len(reviews),
+            "clusters": len(clusters),
+            "product_name": _product_name[0],
+            "llm": groq_configured(),
+        })
 
-    def _call_groq_direct(payload: dict) -> tuple[dict, int]:
-        api_key = os.environ.get("GROQ_API_KEY", "").strip()
-        if not api_key:
-            return {"error": "GROQ_API_KEY not set in .env"}, 400
-        req = urllib.request.Request(
-            "https://api.groq.com/openai/v1/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-                "User-Agent": "Mozilla/5.0",
-            },
-            method="POST",
-        )
+    @app.route("/api/llm-key", methods=["POST"])
+    def save_llm_key():
+        from src.analysis.llm import persist_api_key, groq_configured
+        payload = request.get_json(silent=True) or {}
+        key = (payload.get("key") or request.form.get("key") or "").strip()
+        persist_api_key(key)
+        return jsonify({"ok": True, "llm": groq_configured()})
+
+    @app.route("/api/sample", methods=["POST"])
+    def load_sample():
+        """Run the ML pipeline on built-in demo reviews so the dashboard is usable immediately."""
+        _product_name[0] = "Demo Shop"
         try:
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                return json.loads(resp.read()), 200
-        except urllib.error.HTTPError as e:
-            try:
-                err_body = json.loads(e.read().decode("utf-8", errors="replace"))
-            except Exception:
-                err_body = {"error": f"HTTP {e.code}"}
-            return err_body, min(e.code, 502)
+            return _run_and_respond(_SAMPLE_REVIEWS, clusters, reviews)
         except Exception as e:
-            return {"error": str(e)}, 502
-
-    def _call_ai_api(payload: dict) -> tuple[dict, int]:
-        proxy_url = os.environ.get("AI_PROXY_URL", "").strip()
-        use_proxy = proxy_url and os.environ.get("USE_AI_PROXY", "").lower() in ("1", "true", "yes")
-
-        if use_proxy:
-            try:
-                req = urllib.request.Request(
-                    f"{proxy_url.rstrip('/')}/api/grok",
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=90) as resp:
-                    return json.loads(resp.read()), 200
-            except (OSError, urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
-                print(f"  [AI] Proxy error ({e}), falling back to Groq direct")
-                return _call_groq_direct(payload)
-            except Exception as e:
-                print(f"  [AI] Proxy error ({e}), falling back to Groq direct")
-                return _call_groq_direct(payload)
-        return _call_groq_direct(payload)
-
-    # ── Routes ────────────────────────────────────────────────────────────────
-
-    @app.route("/api/chat", methods=["POST"])
-    def chat_proxy():
-        body = request.get_json(force=True)
-        data, status = _call_ai_api(body)
-        if "choices" not in data:
-            data = {"choices": [{"message": {"content": data.get("error", "Unknown error")}}]}
-        return jsonify(data), status
-
-    @app.route("/api/generate-insight", methods=["POST"])
-    def generate_insight():
-        payload = request.get_json(force=True)
-        cluster_id = payload.get("cluster_id")
-
-        cluster = next((c for c in clusters if c["id"] == cluster_id), None)
-        if not cluster:
-            return jsonify({"error": f"Cluster {cluster_id} not found."}), 404
-
-        cluster_reviews = [r for r in reviews if r["cid"] == cluster_id]
-        prompt = _build_insight_prompt(cluster, cluster_reviews, len(reviews), _product_name[0])
-
-        ai_payload = {
-            "model": "llama-3.1-8b-instant",
-            "max_tokens": 2500,
-            "messages": [{"role": "user", "content": prompt}],
-        }
-        data, status = _call_ai_api(ai_payload)
-        if status >= 400:
-            return jsonify({"error": data.get("error", data.get("message", str(data)))}), status
-        text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
-        return jsonify({"insight": text, "cluster_id": cluster_id})
+            traceback.print_exc()
+            return jsonify({"error": str(e)}), 500
 
     @app.route("/api/upload", methods=["POST"])
     def upload_and_process():
@@ -250,76 +234,9 @@ def _run_and_respond(
         "meta": {
             "total_reviews": len(reviews),
             "n_clusters": len(clusters),
+            "llm": pipeline_data.get("meta", {}).get("llm", False),
         },
     })
-
-
-def _build_insight_prompt(
-    cluster: dict,
-    cluster_reviews: list,
-    total_reviews: int,
-    product_name: str = "",
-) -> str:
-    product_ctx = f" for **{product_name}**" if product_name else ""
-
-    signals_text = ", ".join(
-        f'"{s["term"]}" (TF-IDF {s["tfidf"]:.2f}, in {s["pct"]:.0f}% of reviews)'
-        for s in cluster.get("signals", [])[:6]
-    )
-    phrases_text = ", ".join(
-        f'"{p}" ({c}x)' for p, c in list(cluster.get("phrases", {}).items())[:5]
-    )
-
-    reps = [r for r in cluster_reviews if r.get("rep")]
-    others = [r for r in cluster_reviews if not r.get("rep")]
-    sample_reviews = []
-    churn_count = 0
-    for r in (reps + others)[:8]:
-        churn_label = r.get("churn", {}).get("l", "None") if isinstance(r.get("churn"), dict) else "None"
-        if churn_label in ("High", "Medium"):
-            churn_count += 1
-        sample_reviews.append(
-            f'  - [{r["sent"]["l"]}, sev {r["sev"]["s"]}, churn:{churn_label}] "{r["text"][:300]}"'
-        )
-    reviews_block = "\n".join(sample_reviews)
-    pct_of_total = (cluster["count"] / total_reviews * 100) if total_reviews else 0
-
-    return f"""You are a senior product intelligence analyst. Analyse this cluster of customer feedback{product_ctx} and produce a structured actionable insight report.
-
-## Cluster Data
-- **Name:** {cluster["label"]}
-- **Review count:** {cluster["count"]} ({pct_of_total:.1f}% of all feedback)
-- **Avg sentiment:** {cluster["sentiment"]} (scale: -1 to +1)
-- **Avg severity:** {cluster["severity"]} / 10
-- **Avg actionability:** {cluster["actionability"]}
-- **Negative reviews:** {cluster["neg"]} · Positive: {cluster["pos"]}
-- **High-severity reviews:** {cluster["hsev"]}
-- **Churn-risk reviews in sample:** {churn_count}
-- **Taxonomy:** {cluster["l1"]} → {cluster["l2"]} → {cluster["l3"]} → {cluster["theme"]} → {cluster["subtheme"]}
-
-## Discriminative Signals (TF-IDF)
-{signals_text or "None extracted."}
-
-## Repeated Phrases
-{phrases_text or "None detected."}
-
-## Sample Reviews (with churn risk labels)
-{reviews_block}
-
----
-
-Respond in EXACTLY this JSON format (no markdown fences, just raw JSON):
-{{
-  "problem_statement": "2-3 sentence plain-language description of the broken user experience",
-  "evidence": "Quantitative summary with 2-3 direct quotes from the reviews above — always cite the source review",
-  "root_cause_hypothesis": "Your best inference about WHY this exists — structural/design/technical cause",
-  "user_impact": "Concrete effects on trust, churn, retention, or revenue — be specific and directional",
-  "recommended_actions": ["Action 1: specific implementable fix", "Action 2: ...", "Action 3: ..."],
-  "priority": "Critical|High|Medium|Low",
-  "priority_reasoning": "1-2 sentences explaining the priority level based on severity, volume, churn signals",
-  "churn_signal": "Brief note on churn intent found in reviews, or 'No churn signals detected'",
-  "slack_summary": "Ready-to-paste Slack message (plain text). Format:\\n🔴/🟡/🟢 Cluster Name — PRIORITY\\n\\nProblem in 2 lines.\\n\\nStats line.\\n\\nTop fix recommendation.\\n\\n— Generated by VoC Intelligence Platform"
-}}"""
 
 
 # ── Pipeline → Dashboard transformer ─────────────────────────────────────────
@@ -350,9 +267,10 @@ def _transform_pipeline_data(data: dict) -> tuple[list, list]:
 
         top_kw = cs.get("top_keywords", cs.get("l3_keywords", cs.get("l1_keywords", [])))
 
+        heading = taxonomy.get("theme") or taxonomy.get("l3") or cs["cluster_label"]
         clusters.append({
             "id":            cs["cluster_id"],
-            "label":         cs["cluster_label"],
+            "label":         heading,
             "color":         cs.get("color", _CLUSTER_COLORS[i % len(_CLUSTER_COLORS)]),
             "priority":      round(cs["priority_score"], 2),
             "count":         cs["review_count"],
@@ -368,9 +286,23 @@ def _transform_pipeline_data(data: dict) -> tuple[list, list]:
             "top_keywords":  top_kw,
             "l1":            taxonomy.get("l1", ""),
             "l2":            taxonomy.get("l2", ""),
-            "l3":            taxonomy.get("l3", ""),
-            "theme":         taxonomy.get("theme", ""),
+            "l3":            heading,
+            "theme":         heading,
             "subtheme":      taxonomy.get("subtheme", ""),
+            "subthemes":     cs.get("subthemes") or [],
+            "description":   cs.get("description") or "",
+            "customer_need": cs.get("customer_need") or "",
+            "pain_point":    cs.get("pain_point") or "",
+            "positive_driver": cs.get("positive_driver") or "",
+            "likely_root_cause": cs.get("likely_root_cause") or "",
+            "recommended_action": cs.get("recommended_action") or "",
+            "share":         round(cs.get("share_of_reviews", 0), 4),
+            "neg_share":     round(cs.get("negative_share", 0), 4),
+            "opportunity":   round(cs.get("opportunity_score", 0), 2),
+            "feature_n":     cs.get("feature_request_count", 0),
+            "rep_quotes":    cs.get("rep_quotes") or [],
+            "neg_insight":   cs.get("neg_insight") or {},
+            "churn_insight": cs.get("churn_insight") or {},
         })
 
     reviews = []
@@ -390,6 +322,7 @@ def _transform_pipeline_data(data: dict) -> tuple[list, list]:
             "sev":   {"s": round(sev.get("score", 0), 1), "l": sev.get("label", "Low")},
             "act":   {"s": round(act.get("score", 0), 2), "l": act.get("label", "Not actionable")},
             "churn": {"s": round(churn.get("score", 0), 2), "l": churn.get("label", "None")},
+            "feat":  bool(r.get("feature_request")),
             "text":  r["text"],
         })
 
